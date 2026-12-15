@@ -1,0 +1,179 @@
+[
+  {
+    "id": "gym-basics",
+    "name": "Gym Basics",
+    "emoji": "🧱",
+    "color": "#2563eb",
+    "focus": "Learn the building-block moves",
+    "description": "The big basic moves every athlete learns first: squat, push, pull, bridge and brace. Go slow and make every rep look great.",
+    "minutes": 22,
+    "equipment": ["Push-up handles", "Resistance band", "Stationary bike"],
+    "warmup": [
+      { "name": "March on the spot", "seconds": 60, "how": "Lift your knees and swing your arms." },
+      { "name": "Arm circles", "seconds": 30, "how": "Small circles getting bigger, then switch direction." },
+      { "name": "Hip circles", "seconds": 30, "how": "Hands on hips and draw big circles." },
+      { "name": "Slow practice squats", "seconds": 45, "how": "Half-depth squats, nice and easy." },
+      { "name": "Cat and cow", "seconds": 45, "how": "On hands and knees, round your back up then let it dip gently." }
+    ],
+    "items": [
+      { "exerciseId": "bodyweight-squat", "mode": "reps", "sets": 3, "reps": 10, "restSeconds": 40 },
+      { "exerciseId": "handle-push-up", "mode": "reps", "sets": 2, "reps": 8, "restSeconds": 45, "note": "Knees down is great." },
+      { "exerciseId": "band-row", "mode": "reps", "sets": 3, "reps": 10, "restSeconds": 40 },
+      { "exerciseId": "glute-bridge", "mode": "reps", "sets": 2, "reps": 10, "restSeconds": 30 },
+      { "exerciseId": "plank", "mode": "time", "sets": 2, "seconds": 20, "restSeconds": 30 },
+      { "exerciseId": "bike-easy", "mode": "time", "sets": 1, "seconds": 180, "restSeconds": 0 }
+    ],
+    "cooldown": [
+      { "name": "Slow walk", "seconds": 60, "how": "Walk around and let your breathing slow down." },
+      { "name": "Quad stretch", "seconds": 40, "how": "Hold a wall, hold one foot behind you. 20 seconds each leg." },
+      { "name": "Hamstring stretch", "seconds": 40, "how": "Sit with legs out and reach gently towards your toes." },
+      { "name": "Child's pose", "seconds": 40, "how": "Kneel, sit back on your heels and stretch your arms forward." }
+    ]
+  },
+  {
+    "id": "row-and-core",
+    "name": "Row & Core",
+    "emoji": "🚣",
+    "color": "#0d9488",
+    "focus": "Rowing technique and a strong middle",
+    "description": "Learn the rowing order — legs, body, arms — then build a strong, steady core with slow, controlled moves.",
+    "minutes": 23,
+    "equipment": ["Rowing machine"],
+    "adultNote": "Set the rower damper low (around 3) and check the foot straps before starting.",
+    "warmup": [
+      { "name": "March on the spot", "seconds": 60, "how": "Lift your knees and swing your arms." },
+      { "name": "Arm circles", "seconds": 30, "how": "Forwards then backwards." },
+      { "name": "Toe touches and reach", "seconds": 45, "how": "Reach up tall, then slowly reach down to your shins." },
+      { "name": "Easy row", "seconds": 90, "how": "Very gentle rowing, arms and body only." }
+    ],
+    "items": [
+      { "exerciseId": "row-technique", "mode": "reps", "sets": 2, "reps": 15, "restSeconds": 45, "note": "5 arms only, 5 arms + body, 5 full strokes." },
+      { "exerciseId": "row-intervals", "mode": "time", "sets": 4, "seconds": 30, "restSeconds": 30 },
+      { "exerciseId": "dead-bug", "mode": "reps", "sets": 2, "reps": 6, "restSeconds": 30, "note": "6 each side." },
+      { "exerciseId": "side-plank", "mode": "time", "sets": 2, "seconds": 15, "restSeconds": 30, "note": "Each side." },
+      { "exerciseId": "bird-dog", "mode": "reps", "sets": 2, "reps": 6, "restSeconds": 30, "note": "6 each side." }
+    ],
+    "cooldown": [
+      { "name": "Easy row", "seconds": 60, "how": "Slow and smooth." },
+      { "name": "Knee hugs", "seconds": 40, "how": "Lie on your back and hug your knees in." },
+      { "name": "Cobra stretch", "seconds": 30, "how": "Lie on your tummy and gently push your chest up." },
+      { "name": "Child's pose", "seconds": 40, "how": "Sit back on your heels and reach forward." }
+    ]
+  },
+  {
+    "id": "bike-and-balance",
+    "name": "Bike & Balance",
+    "emoji": "🚲",
+    "color": "#ea580c",
+    "focus": "Fun bike bursts and steady balance",
+    "description": "Short, playful bike bursts followed by balance and stepping moves that build strong, stable legs.",
+    "minutes": 22,
+    "equipment": ["Stationary bike", "Resistance band", "Low step (bottom stair)"],
+    "warmup": [
+      { "name": "Easy bike", "seconds": 120, "how": "Gentle pedalling with low resistance." },
+      { "name": "Leg swings", "seconds": 40, "how": "Hold a wall and swing one leg forward and back. 20 seconds each." },
+      { "name": "Arm circles", "seconds": 30, "how": "Forwards then backwards." }
+    ],
+    "items": [
+      { "exerciseId": "bike-intervals", "mode": "time", "sets": 5, "seconds": 20, "restSeconds": 40, "note": "Keep pedalling slowly during rest." },
+      { "exerciseId": "single-leg-balance", "mode": "time", "sets": 2, "seconds": 20, "restSeconds": 15, "note": "Each leg." },
+      { "exerciseId": "step-up", "mode": "reps", "sets": 2, "reps": 8, "restSeconds": 40, "note": "8 each leg." },
+      { "exerciseId": "band-pull-apart", "mode": "reps", "sets": 3, "reps": 10, "restSeconds": 30 },
+      { "exerciseId": "bike-easy", "mode": "time", "sets": 1, "seconds": 120, "restSeconds": 0 }
+    ],
+    "cooldown": [
+      { "name": "Quad stretch", "seconds": 40, "how": "Hold a wall, hold one foot behind you. 20 seconds each leg." },
+      { "name": "Calf stretch", "seconds": 40, "how": "Hands on a wall, one leg back, heel down. 20 seconds each." },
+      { "name": "Shoulder stretch", "seconds": 30, "how": "Pull one arm across your chest. 15 seconds each." }
+    ]
+  },
+  {
+    "id": "light-weights-form",
+    "name": "Light Weights Form",
+    "emoji": "🏋️",
+    "color": "#7c3aed",
+    "focus": "Perfect form with light weights",
+    "description": "Practise moving light weights with perfect control. The weights stay light — the goal is smooth, tidy reps.",
+    "minutes": 24,
+    "equipment": ["2kg dumbbells", "1kg hand weights", "Flat bench"],
+    "adultNote": "Watch the first few sessions closely. Weights stay at 1-2kg; progress with slower, tidier reps, not heavier weights.",
+    "warmup": [
+      { "name": "March on the spot", "seconds": 60, "how": "Lift your knees and swing your arms." },
+      { "name": "Arm circles", "seconds": 30, "how": "Forwards then backwards." },
+      { "name": "Slow practice squats", "seconds": 45, "how": "No weight, nice and easy." },
+      { "name": "Empty-hand practice", "seconds": 60, "how": "Practise each move once with no weights." }
+    ],
+    "items": [
+      { "exerciseId": "db-goblet-squat", "mode": "reps", "sets": 3, "reps": 10, "restSeconds": 45 },
+      { "exerciseId": "lateral-raise", "mode": "reps", "sets": 2, "reps": 10, "restSeconds": 40 },
+      { "exerciseId": "bench-row", "mode": "reps", "sets": 2, "reps": 10, "restSeconds": 40, "note": "10 each arm." },
+      { "exerciseId": "overhead-press", "mode": "reps", "sets": 2, "reps": 10, "restSeconds": 40 },
+      { "exerciseId": "farmers-walk", "mode": "time", "sets": 3, "seconds": 30, "restSeconds": 40 }
+    ],
+    "cooldown": [
+      { "name": "Slow walk", "seconds": 60, "how": "Shake out your arms as you walk." },
+      { "name": "Shoulder stretch", "seconds": 30, "how": "Pull one arm across your chest. 15 seconds each." },
+      { "name": "Chest stretch", "seconds": 30, "how": "Hands behind your back, gently open your chest." },
+      { "name": "Child's pose", "seconds": 40, "how": "Sit back on your heels and reach forward." }
+    ]
+  },
+  {
+    "id": "kettlebell-skills",
+    "name": "Kettlebell Skills",
+    "emoji": "🔔",
+    "color": "#be123c",
+    "focus": "Master the hip hinge",
+    "description": "Learn to move a light kettlebell safely, starting with the hip hinge. Swings are a bonus skill — only once your deadlift is solid.",
+    "minutes": 22,
+    "equipment": ["4kg kettlebell"],
+    "adultNote": "Stay close for this plan. Only allow the optional swings once the deadlift hinge is consistently flat-backed.",
+    "warmup": [
+      { "name": "March on the spot", "seconds": 60, "how": "Lift your knees and swing your arms." },
+      { "name": "Hip hinge practice", "seconds": 45, "how": "Hands on hips, push your bottom back to touch a wall." },
+      { "name": "Hip circles", "seconds": 30, "how": "Hands on hips and draw big circles." },
+      { "name": "Slow practice squats", "seconds": 45, "how": "No weight, nice and easy." }
+    ],
+    "items": [
+      { "exerciseId": "kb-deadlift", "mode": "reps", "sets": 3, "reps": 8, "restSeconds": 60 },
+      { "exerciseId": "suitcase-carry", "mode": "time", "sets": 2, "seconds": 20, "restSeconds": 40, "note": "Each hand." },
+      { "exerciseId": "kb-halo", "mode": "reps", "sets": 2, "reps": 6, "restSeconds": 40, "note": "3 each way." },
+      { "exerciseId": "kb-goblet-squat", "mode": "reps", "sets": 3, "reps": 8, "restSeconds": 45 },
+      { "exerciseId": "kb-swing", "mode": "reps", "sets": 2, "reps": 5, "restSeconds": 60, "optional": true, "note": "Bonus skill: only with an adult's OK. Otherwise skip it." }
+    ],
+    "cooldown": [
+      { "name": "Slow walk", "seconds": 60, "how": "Let your breathing slow down." },
+      { "name": "Hamstring stretch", "seconds": 40, "how": "Sit with legs out and reach gently towards your toes." },
+      { "name": "Knee hugs", "seconds": 40, "how": "Lie on your back and hug your knees in." }
+    ]
+  },
+  {
+    "id": "power-play",
+    "name": "Power Play",
+    "emoji": "⚡",
+    "color": "#ca8a04",
+    "focus": "Short, fun bursts of energy",
+    "description": "Quick bursts on the battle rope and rower, with steady moves in between. Fast and fun — but form still comes first.",
+    "minutes": 23,
+    "equipment": ["Battle rope", "Resistance band", "Push-up handles", "Rowing machine"],
+    "adultNote": "Check the battle rope anchor before starting and keep a clear space around the rope.",
+    "warmup": [
+      { "name": "Jumping jacks (or step jacks)", "seconds": 45, "how": "Light and springy." },
+      { "name": "Arm circles", "seconds": 30, "how": "Forwards then backwards." },
+      { "name": "Slow practice squats", "seconds": 45, "how": "Nice and easy." },
+      { "name": "Easy row", "seconds": 90, "how": "Gentle rowing to warm up." }
+    ],
+    "items": [
+      { "exerciseId": "battle-rope-waves", "mode": "time", "sets": 4, "seconds": 15, "restSeconds": 45 },
+      { "exerciseId": "band-chest-press", "mode": "reps", "sets": 2, "reps": 10, "restSeconds": 30 },
+      { "exerciseId": "push-up-hold", "mode": "time", "sets": 3, "seconds": 15, "restSeconds": 30 },
+      { "exerciseId": "row-sprint", "mode": "time", "sets": 3, "seconds": 20, "restSeconds": 60 },
+      { "exerciseId": "mini-circuit", "mode": "time", "sets": 2, "seconds": 90, "restSeconds": 60 }
+    ],
+    "cooldown": [
+      { "name": "Slow walk", "seconds": 60, "how": "Let your breathing slow down." },
+      { "name": "Shoulder stretch", "seconds": 30, "how": "Pull one arm across your chest. 15 seconds each." },
+      { "name": "Quad stretch", "seconds": 40, "how": "Hold a wall, hold one foot behind you. 20 seconds each leg." },
+      { "name": "Child's pose", "seconds": 40, "how": "Sit back on your heels and reach forward." }
+    ]
+  }
+]

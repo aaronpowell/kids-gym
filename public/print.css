@@ -1,0 +1,59 @@
+/* Printable plan sheets (A4, black-and-white friendly). Screen preview + print rules. */
+
+.print-area { display: grid; gap: 24px; }
+.sheet {
+  background: #fff;
+  color: #000;
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 12mm;
+  box-shadow: var(--shadow);
+  font-size: 10pt;
+  line-height: 1.25;
+}
+.sheet h1 { font-size: 19pt; margin: 0; }
+.sheet h2 { font-size: 12.5pt; margin: 8px 0 4px; border-bottom: 1.5px solid #000; padding-bottom: 2px; }
+.sheet h3 { font-size: 10.5pt; margin: 0 0 1px; }
+.sheet p { margin: 3px 0; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 3px solid #000; padding-bottom: 6px; margin-bottom: 6px; }
+.sheet .focus { margin: 2px 0 0; font-weight: 600; }
+.name-line { white-space: nowrap; }
+.sheet-safety { border: 1.5px dashed #000; border-radius: 8px; padding: 5px 10px; margin: 5px 0; }
+.sheet .equip { margin: 5px 0; }
+.sheet-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.sheet-ex { display: grid; grid-template-columns: 34% 1fr; gap: 6px; align-items: start; border: 1px solid #999; border-radius: 8px; padding: 5px; break-inside: avoid; page-break-inside: avoid; }
+.sheet-fig svg { width: 100%; height: 26mm; display: block; }
+.sheet .sheet-target { font-weight: 700; }
+.sheet .note { font-style: italic; font-size: 9pt; }
+.sheet-cues { margin: 2px 0; padding-left: 14px; font-size: 9.5pt; }
+.sheet .var { font-size: 8.5pt; }
+.tracker { margin-top: 16px; break-before: page; page-break-before: always; }
+.tracker .hint { font-size: 10pt; margin-bottom: 8px; }
+.tracker table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tracker th, .tracker td { border: 1.2px solid #000; padding: 4px; text-align: center; font-size: 9.5pt; }
+.tracker th.ex-col { font-size: 9pt; line-height: 1.15; }
+.tracker tbody tr { height: 14mm; }
+.tracker thead th:first-child { width: 16mm; }
+.tracker .date { width: 20mm; }
+.tracker .felt { font-size: 10pt; letter-spacing: 1px; }
+.tracker .box { display: inline-block; width: 6mm; height: 6mm; border: 1.4px solid #000; border-radius: 1mm; }
+
+/* Illustrations in monochrome on sheets */
+.sheet .illustration .fig, .sheet .illustration .fig-head { stroke: #000; }
+.sheet .illustration .fig-far { stroke: #8a8a8a; }
+.sheet .illustration .prop-band, .sheet .illustration .prop-guide, .sheet .illustration .prop-arrowhead { stroke: #000; stroke-dasharray: 5 3; }
+.sheet .illustration .prop-fill, .sheet .illustration .prop rect { fill: #eee; stroke: #333; }
+.sheet .illustration .prop-ground { stroke: #999; }
+
+@page { size: A4 portrait; margin: 10mm; }
+
+@media print {
+  body { background: #fff; }
+  .app { max-width: none; padding: 0; }
+  .topbar, .toast { display: none !important; }
+  .print-area { display: block; }
+  .sheet { width: auto; box-shadow: none; padding: 0; margin: 0; }
+  .sheet + .sheet { break-before: page; page-break-before: always; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
