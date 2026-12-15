@@ -1,0 +1,19 @@
+# Example homelab stack entry. Copy into your compose stack and adjust.
+services:
+  kids-gym:
+    image: ghcr.io/aaronpowell/kids-gym:latest
+    container_name: kids-gym
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Example names only — use your own.
+      KIDS: "Alex:11,Sam:8"
+      PARENT_PIN: "change-me"
+      WEEKLY_GOAL: "2"
+      TZ: "Australia/Sydney"
+    volumes:
+      - kids-gym-data:/data
+
+volumes:
+  kids-gym-data:

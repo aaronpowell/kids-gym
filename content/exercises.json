@@ -1,0 +1,550 @@
+[
+  {
+    "id": "bodyweight-squat",
+    "name": "Bodyweight Squat",
+    "equipment": ["Bodyweight"],
+    "illustration": "squat",
+    "summary": "Sit back like there's a chair behind you, then stand up tall.",
+    "steps": [
+      "Stand with feet a bit wider than your hips, toes turned out a little.",
+      "Reach your arms forward for balance.",
+      "Push your hips back and bend your knees, like sitting on a chair.",
+      "Go down until your thighs are about level with the floor (or as low as feels good).",
+      "Push through your whole foot to stand back up tall."
+    ],
+    "cues": ["Chest proud, like a superhero logo", "Knees follow your toes", "Whole foot stays on the floor"],
+    "mistakes": ["Knees caving in towards each other", "Heels lifting off the floor", "Rounding your back at the bottom"],
+    "easier": { "name": "Box squat", "how": "Squat down to touch a chair or the sofa with your bottom, then stand up." },
+    "harder": { "name": "Slow squat", "how": "Take 3 slow seconds to go down, pause 1 second, then stand up." }
+  },
+  {
+    "id": "handle-push-up",
+    "name": "Push-up on Handles",
+    "equipment": ["Push-up handles"],
+    "illustration": "push-up-knees",
+    "summary": "A push-up using the handles so your wrists stay straight. Knees down is totally fine.",
+    "steps": [
+      "Put the handles under your shoulders, a bit wider than shoulder width.",
+      "Hold the handles and kneel down, then walk your knees back so your body is a straight line from head to knees.",
+      "Squeeze your tummy and bottom.",
+      "Bend your elbows to lower your chest towards the floor.",
+      "Push the floor away to come back up."
+    ],
+    "cues": ["Straight line like a plank of wood", "Elbows point back, not out wide", "Lower slowly, push up strong"],
+    "mistakes": ["Bottom sticking up in the air", "Tummy sagging towards the floor", "Only moving your head"],
+    "easier": { "name": "Bench push-up", "how": "Put your hands on the edge of the weight bench (have an adult hold it steady) and do push-ups at an angle." },
+    "harder": { "name": "Toes push-up", "how": "Come up onto your toes for a full push-up, keeping your body in one straight line." }
+  },
+  {
+    "id": "band-row",
+    "name": "Seated Band Row",
+    "equipment": ["Resistance band"],
+    "illustration": "band-row",
+    "summary": "Sit tall and pull the band towards your tummy, squeezing your shoulder blades together.",
+    "steps": [
+      "Sit on the floor with legs out straight and knees slightly bent.",
+      "Loop the middle of a light band around your feet and hold one end in each hand.",
+      "Sit up tall with arms straight in front of you.",
+      "Pull your elbows back past your sides, squeezing your shoulder blades together.",
+      "Slowly let your arms go straight again."
+    ],
+    "cues": ["Sit tall like a rocket", "Squeeze an imaginary pencil between your shoulder blades", "Slow on the way back"],
+    "mistakes": ["Leaning way back to pull", "Shrugging shoulders up to ears", "Letting the band snap back"],
+    "easier": { "name": "Lighter band", "how": "Use the lightest band, or hold the band closer to the ends so it's looser." },
+    "harder": { "name": "Pause row", "how": "Hold the squeeze for 2 seconds at the back of every rep." }
+  },
+  {
+    "id": "glute-bridge",
+    "name": "Glute Bridge",
+    "equipment": ["Bodyweight"],
+    "illustration": "glute-bridge",
+    "summary": "Lie on your back and lift your hips up to make a bridge.",
+    "steps": [
+      "Lie on your back with knees bent and feet flat, close to your bottom.",
+      "Put your arms by your sides, palms down.",
+      "Squeeze your bottom and lift your hips up until your body makes a straight ramp from shoulders to knees.",
+      "Hold for a moment at the top.",
+      "Lower down slowly."
+    ],
+    "cues": ["Push through your heels", "Squeeze your bottom at the top", "Ribs down, don't arch your back"],
+    "mistakes": ["Pushing up with your lower back instead of your bottom", "Feet too far away", "Dropping down fast"],
+    "easier": { "name": "Small bridge", "how": "Only lift your hips halfway and hold for 1 second." },
+    "harder": { "name": "Bridge hold", "how": "Hold the top position for 3 seconds on every rep." }
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "equipment": ["Bodyweight"],
+    "illustration": "plank",
+    "summary": "Hold your body straight and strong like a plank of wood.",
+    "steps": [
+      "Lie face down, then come up onto your forearms with elbows under your shoulders.",
+      "Tuck your toes and lift your body up so you are in a straight line.",
+      "Look at the floor just in front of your hands.",
+      "Breathe normally and hold."
+    ],
+    "cues": ["Straight line from head to heels", "Squeeze tummy and bottom", "Keep breathing"],
+    "mistakes": ["Bottom too high", "Hips sagging", "Holding your breath"],
+    "easier": { "name": "Knee plank", "how": "Keep your knees on the floor with a straight line from head to knees." },
+    "harder": { "name": "Shoulder tap plank", "how": "From a high plank on your hands, slowly tap one shoulder at a time without wobbling your hips." }
+  },
+  {
+    "id": "bike-easy",
+    "name": "Easy Bike Ride",
+    "equipment": ["Stationary bike"],
+    "illustration": "bike",
+    "summary": "A steady, comfy ride to finish. You should be able to chat while you pedal.",
+    "steps": [
+      "Ask an adult to check the seat height: your knee should be just a little bent at the bottom of the pedal.",
+      "Sit tall and hold the handlebars lightly.",
+      "Pedal at an easy, steady speed with low resistance.",
+      "Keep breathing and chatting."
+    ],
+    "cues": ["Smooth circles with your feet", "Relaxed shoulders", "Easy enough to talk"],
+    "mistakes": ["Seat too low so knees come up high", "Bouncing on the seat", "Gripping the bars really tight"],
+    "easier": { "name": "Slower pedal", "how": "Pedal more slowly with the lowest resistance." },
+    "harder": { "name": "Steady climb", "how": "Add a little resistance but keep it easy enough to chat." },
+    "safety": "Keep fingers, toes and loose clothes away from the flywheel and pedals."
+  },
+  {
+    "id": "row-technique",
+    "name": "Rowing Drill: Legs, Body, Arms",
+    "equipment": ["Rowing machine"],
+    "illustration": "row",
+    "summary": "Learn the rowing order: push with your legs, swing your body, then pull with your arms.",
+    "steps": [
+      "Strap your feet in so the strap goes across the widest part of your foot.",
+      "Arms only: sit tall, legs straight, and pull the handle to your belly button, then return. Do 5.",
+      "Add body: lean back a little from your hips, then pull with arms. Do 5.",
+      "Add legs: start with knees bent, push with your legs, then lean, then pull. Do 5.",
+      "On the way back reverse it: arms, body, then bend your knees."
+    ],
+    "cues": ["Legs, body, arms… arms, body, legs", "Handle moves in a straight line", "Smooth, not fast"],
+    "mistakes": ["Pulling with arms before legs are straight", "Bending knees before the handle passes them", "Hunching the back"],
+    "easier": { "name": "Arms and body only", "how": "Keep legs straight and just practise the body swing and arm pull." },
+    "harder": { "name": "Pause drill", "how": "Pause for 1 second with arms straight and body leaning forward before every push." },
+    "adultWatch": true,
+    "safety": "Set the damper low (around 3). Keep fingers clear of the chain and seat rail."
+  },
+  {
+    "id": "row-intervals",
+    "name": "Row Intervals",
+    "equipment": ["Rowing machine"],
+    "illustration": "row",
+    "summary": "Short bursts of smooth rowing with easy breaks in between.",
+    "steps": [
+      "Set the damper low (around 3) and strap your feet in.",
+      "Row with good legs-body-arms order when the timer starts.",
+      "Keep a steady rhythm you could keep up for the whole interval.",
+      "Rest by sitting tall and breathing during the rest timer."
+    ],
+    "cues": ["Push with your legs", "Count 1 out, 2-3 back in", "Tall back"],
+    "mistakes": ["Rushing back up the slide", "Pulling handle up to your chin", "Rowing so hard your form falls apart"],
+    "easier": { "name": "Shorter bursts", "how": "Row for 20 seconds instead of the full time." },
+    "harder": { "name": "Steady strokes", "how": "Keep the same smooth rhythm for every interval — count your strokes and try to match them." },
+    "safety": "Keep fingers clear of the chain and seat rail."
+  },
+  {
+    "id": "row-sprint",
+    "name": "Row Sprint",
+    "equipment": ["Rowing machine"],
+    "illustration": "row",
+    "summary": "A short, speedy row — but only as fast as you can keep perfect order.",
+    "steps": [
+      "Strap your feet in and sit at the front with knees bent.",
+      "When the timer starts, row with strong legs, then body, then arms.",
+      "Go quicker, but keep every stroke tidy.",
+      "Stop when the timer beeps and sit tall to breathe."
+    ],
+    "cues": ["Legs do the most work", "Quick out, slower back in", "Tidy strokes beat fast strokes"],
+    "mistakes": ["Arms pulling early", "Slamming into the front", "Hunching over"],
+    "easier": { "name": "Fast-ish", "how": "Row at a medium pace for the same time." },
+    "harder": { "name": "Stroke count", "how": "Try to cover a bit more distance with the same number of strokes by pushing harder with your legs." },
+    "adultWatch": true,
+    "safety": "Keep fingers clear of the chain and seat rail."
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead Bug",
+    "equipment": ["Bodyweight"],
+    "illustration": "dead-bug",
+    "summary": "Lie on your back like an upside-down bug and slowly reach opposite arm and leg away.",
+    "steps": [
+      "Lie on your back. Lift your arms straight up to the ceiling.",
+      "Lift your legs with knees bent at a right angle, like a table top.",
+      "Press your lower back gently into the floor.",
+      "Slowly reach one arm back and the opposite leg out long.",
+      "Bring them back and swap sides. That's 1 rep each side."
+    ],
+    "cues": ["Back stays glued to the floor", "Move slowly like a sloth", "Breathe out as you reach"],
+    "mistakes": ["Back arching off the floor", "Moving too fast", "Holding your breath"],
+    "easier": { "name": "Legs only", "how": "Keep your arms still and just tap one heel to the floor at a time." },
+    "harder": { "name": "Slow-motion bug", "how": "Take 3 seconds to reach out and 3 seconds to come back." },
+    "perSide": true
+  },
+  {
+    "id": "side-plank",
+    "name": "Side Plank",
+    "equipment": ["Bodyweight"],
+    "illustration": "side-plank",
+    "summary": "Balance on one forearm and the side of your body stays straight and strong.",
+    "steps": [
+      "Lie on your side with your elbow under your shoulder.",
+      "Bend your knees so your feet are behind you (or stack your feet for harder).",
+      "Lift your hips so your body is in a straight line.",
+      "Hold, then swap sides."
+    ],
+    "cues": ["Hips high", "Elbow under shoulder", "Look straight ahead"],
+    "mistakes": ["Hips dropping", "Rolling forwards or backwards", "Shoulder up by your ear"],
+    "easier": { "name": "Knee side plank", "how": "Keep your bottom knee on the floor." },
+    "harder": { "name": "Straight-leg side plank", "how": "Straighten your legs and stack your feet." },
+    "perSide": true
+  },
+  {
+    "id": "bird-dog",
+    "name": "Bird Dog",
+    "equipment": ["Bodyweight"],
+    "illustration": "bird-dog",
+    "summary": "On hands and knees, reach one arm forward and the opposite leg back — without wobbling.",
+    "steps": [
+      "Start on hands and knees: hands under shoulders, knees under hips.",
+      "Keep your back flat like a table.",
+      "Reach one arm forward and the opposite leg back at the same time.",
+      "Hold for 2 seconds, then come back and swap."
+    ],
+    "cues": ["Flat back — don't spill the water", "Reach long, not high", "Hips stay level"],
+    "mistakes": ["Twisting the hips", "Kicking the leg up high", "Rushing"],
+    "easier": { "name": "One limb at a time", "how": "Reach just an arm, or just a leg." },
+    "harder": { "name": "Elbow to knee", "how": "After reaching, slowly bring elbow and knee together under you, then reach out again." },
+    "perSide": true
+  },
+  {
+    "id": "bike-intervals",
+    "name": "Bike Intervals",
+    "equipment": ["Stationary bike"],
+    "illustration": "bike",
+    "summary": "Pedal faster for a short burst, then easy pedalling to recover.",
+    "steps": [
+      "Check your seat height with an adult.",
+      "When the timer starts, pedal faster with smooth circles.",
+      "Stay seated and keep your upper body relaxed.",
+      "During rest, keep pedalling slowly."
+    ],
+    "cues": ["Fast feet, quiet body", "Smooth circles, no bouncing", "Breathe!"],
+    "mistakes": ["Bouncing in the seat", "Standing up on the pedals", "Too much resistance"],
+    "easier": { "name": "Medium bursts", "how": "Pedal a bit faster than easy, not flat out." },
+    "harder": { "name": "Steady spin", "how": "Keep the same fast speed all the way to the end of every burst." },
+    "safety": "Keep fingers, toes and loose clothes away from the flywheel and pedals."
+  },
+  {
+    "id": "single-leg-balance",
+    "name": "Single-Leg Balance",
+    "equipment": ["Bodyweight"],
+    "illustration": "balance",
+    "summary": "Stand on one foot like a flamingo and stay steady.",
+    "steps": [
+      "Stand tall near a wall in case you need it.",
+      "Lift one foot off the floor, knee up in front.",
+      "Hold your arms out or on your hips.",
+      "Stay steady, then swap legs."
+    ],
+    "cues": ["Look at one spot on the wall", "Grip the floor with your toes", "Tall like a flamingo"],
+    "mistakes": ["Locking the standing knee", "Leaning to one side", "Looking around"],
+    "easier": { "name": "Toe tap balance", "how": "Rest the toes of your lifted foot lightly on the floor." },
+    "harder": { "name": "Eyes closed or reach", "how": "Try closing your eyes, or slowly reach your hands down to your knee and back up." },
+    "perSide": true
+  },
+  {
+    "id": "step-up",
+    "name": "Low Step-up",
+    "equipment": ["Low step (bottom stair or sturdy step)"],
+    "illustration": "step-up",
+    "summary": "Step up onto a low, sturdy step and stand tall, then step back down with control.",
+    "steps": [
+      "Use the bottom stair or a sturdy low step (not the weight bench).",
+      "Put your whole foot on the step.",
+      "Push through that foot to stand up tall on the step.",
+      "Step back down slowly with the same foot leading.",
+      "Do all reps on one leg, then swap."
+    ],
+    "cues": ["Whole foot on the step", "Knee follows your toes", "Step down softly"],
+    "mistakes": ["Pushing off the floor foot instead", "Knee caving in", "Jumping down"],
+    "easier": { "name": "Hand on wall", "how": "Hold the rail or a wall lightly for balance." },
+    "harder": { "name": "Slow step-down", "how": "Take 3 seconds to step back down." },
+    "perSide": true
+  },
+  {
+    "id": "band-pull-apart",
+    "name": "Band Pull-Apart",
+    "equipment": ["Resistance band"],
+    "illustration": "band-pull-apart",
+    "summary": "Hold a light band in front and stretch it apart across your chest.",
+    "steps": [
+      "Stand tall holding a light band with both hands, arms straight out at shoulder height.",
+      "Hands shoulder-width apart.",
+      "Pull the band apart by moving your hands out wide until it touches your chest.",
+      "Slowly bring your hands back together."
+    ],
+    "cues": ["Arms stay long", "Squeeze shoulder blades", "Shoulders down away from ears"],
+    "mistakes": ["Bending the elbows a lot", "Arching your back", "Letting the band snap back"],
+    "easier": { "name": "Wider grip", "how": "Hold the band further apart so it's easier to stretch." },
+    "harder": { "name": "Pause apart", "how": "Hold the band stretched for 2 seconds each rep." }
+  },
+  {
+    "id": "db-goblet-squat",
+    "name": "Goblet Squat (2kg)",
+    "equipment": ["2kg dumbbell"],
+    "illustration": "goblet-squat",
+    "summary": "Hold one 2kg dumbbell at your chest like a goblet and squat with great form.",
+    "steps": [
+      "Hold one end of a 2kg dumbbell with both hands against your chest.",
+      "Stand with feet a bit wider than hips.",
+      "Sit your hips back and down, keeping the weight close.",
+      "Elbows go inside your knees at the bottom.",
+      "Push through your feet to stand tall."
+    ],
+    "cues": ["Weight hugs your chest", "Chest up", "Knees follow toes"],
+    "mistakes": ["Weight drifting away from your body", "Heels lifting", "Rounding forwards"],
+    "easier": { "name": "Bodyweight squat", "how": "Put the dumbbell down and squat with arms forward." },
+    "harder": { "name": "Pause squat", "how": "Pause for 2 seconds at the bottom, staying tall." },
+    "adultWatch": true
+  },
+  {
+    "id": "lateral-raise",
+    "name": "Lateral Raise (1kg)",
+    "equipment": ["1kg hand weights"],
+    "illustration": "lateral-raise",
+    "summary": "Lift the light weights out to the side like wings.",
+    "steps": [
+      "Stand tall with a 1kg weight in each hand by your sides.",
+      "Keep a small bend in your elbows.",
+      "Lift your arms out to the side up to shoulder height — no higher.",
+      "Lower slowly back down."
+    ],
+    "cues": ["Lift like wings", "Stop at shoulder height", "Slow on the way down"],
+    "mistakes": ["Swinging the body", "Shrugging shoulders", "Lifting above shoulder height"],
+    "easier": { "name": "No weights", "how": "Do the movement with empty hands, focusing on slow wings." },
+    "harder": { "name": "Slow wings", "how": "Take 3 seconds to lower every rep." },
+    "adultWatch": true
+  },
+  {
+    "id": "bench-row",
+    "name": "Bench-Supported Row (2kg)",
+    "equipment": ["Flat bench", "2kg dumbbell"],
+    "illustration": "bench-row",
+    "summary": "Lean on the bench with one hand and knee, and row a 2kg dumbbell up to your hip.",
+    "steps": [
+      "Put one knee and the same-side hand on the bench. Other foot on the floor.",
+      "Make your back flat like a table.",
+      "Hold the 2kg dumbbell with your free hand, arm hanging straight down.",
+      "Pull your elbow up towards your hip, close to your body.",
+      "Lower slowly. Do all reps, then swap sides."
+    ],
+    "cues": ["Flat back like a table", "Elbow to your pocket", "Don't twist"],
+    "mistakes": ["Twisting the body to lift", "Rounding your back", "Pulling with your hand instead of your elbow"],
+    "easier": { "name": "Band row", "how": "Do seated band rows instead." },
+    "harder": { "name": "Pause at the top", "how": "Hold the dumbbell at your hip for 2 seconds each rep." },
+    "perSide": true,
+    "adultWatch": true,
+    "safety": "Make sure the bench is on flat ground and doesn't wobble."
+  },
+  {
+    "id": "overhead-press",
+    "name": "Overhead Press (1kg)",
+    "equipment": ["1kg hand weights"],
+    "illustration": "overhead-press",
+    "summary": "Push the light weights from your shoulders up to the sky.",
+    "steps": [
+      "Stand tall holding a 1kg weight in each hand at shoulder height, palms forward.",
+      "Squeeze your tummy so your back doesn't arch.",
+      "Push the weights straight up until arms are straight.",
+      "Lower slowly back to your shoulders."
+    ],
+    "cues": ["Ribs down, tummy tight", "Push straight up", "Biceps by your ears at the top"],
+    "mistakes": ["Leaning back", "Weights drifting forward", "Bouncing the weights"],
+    "easier": { "name": "Seated press", "how": "Sit on the end of the bench with feet flat and press." },
+    "harder": { "name": "One arm at a time", "how": "Press one arm at a time and keep your body totally still." },
+    "adultWatch": true
+  },
+  {
+    "id": "farmers-walk",
+    "name": "Farmer's Walk",
+    "equipment": ["2kg dumbbells"],
+    "illustration": "farmers-walk",
+    "summary": "Carry the weights by your sides and walk tall like a farmer with buckets.",
+    "steps": [
+      "Squat down and pick up a 2kg dumbbell in each hand.",
+      "Stand up tall, shoulders back and down.",
+      "Walk slowly with small steps around the room.",
+      "Squat down to put them down carefully."
+    ],
+    "cues": ["Walk tall", "Shoulders down", "Small, quiet steps"],
+    "mistakes": ["Leaning to one side", "Shrugging", "Dropping the weights"],
+    "easier": { "name": "Lighter carry", "how": "Use the 1kg hand weights instead." },
+    "harder": { "name": "Tightrope walk", "how": "Walk heel-to-toe in a straight line." },
+    "safety": "Clear the floor before you walk."
+  },
+  {
+    "id": "kb-deadlift",
+    "name": "Kettlebell Deadlift (4kg)",
+    "equipment": ["4kg kettlebell"],
+    "illustration": "kb-deadlift",
+    "summary": "Learn the hip hinge: push your hips back to pick up the kettlebell with a flat back.",
+    "steps": [
+      "Stand with the kettlebell between your feet.",
+      "Push your hips back like closing a car door with your bottom. Knees bend a little.",
+      "Keep your back flat and grab the handle with both hands.",
+      "Squeeze your bottom and stand up tall.",
+      "Push hips back again to put the kettlebell down gently."
+    ],
+    "cues": ["Hips back, not down", "Flat back, proud chest", "Stand tall and squeeze"],
+    "mistakes": ["Rounding your back", "Squatting instead of hinging", "Leaning back at the top"],
+    "easier": { "name": "Hinge practice", "how": "No kettlebell — hands on hips, push hips back to touch a wall behind you." },
+    "harder": { "name": "Slow lower", "how": "Take 3 seconds to lower the kettlebell back to the floor." },
+    "adultWatch": true
+  },
+  {
+    "id": "suitcase-carry",
+    "name": "Suitcase Carry",
+    "equipment": ["4kg kettlebell"],
+    "illustration": "suitcase-carry",
+    "summary": "Carry the kettlebell in one hand like a suitcase without leaning over.",
+    "steps": [
+      "Hinge down and pick up the kettlebell in one hand.",
+      "Stand tall — don't lean towards the weight.",
+      "Walk slowly around the room.",
+      "Put it down, swap hands and walk back."
+    ],
+    "cues": ["Stay level like a table", "Shoulders even", "Slow steps"],
+    "mistakes": ["Leaning to the weight side", "Swinging the kettlebell", "Hunching"],
+    "easier": { "name": "Lighter suitcase", "how": "Carry a 2kg dumbbell instead." },
+    "harder": { "name": "Tall and slow", "how": "Walk super slowly and stop for 3 seconds every few steps." },
+    "perSide": true,
+    "safety": "Clear the floor before you walk."
+  },
+  {
+    "id": "kb-halo",
+    "name": "Kettlebell Halo",
+    "equipment": ["4kg kettlebell"],
+    "illustration": "kb-halo",
+    "summary": "Circle the kettlebell slowly around your head like a halo.",
+    "steps": [
+      "Hold the kettlebell upside down by the horns (handle sides) at your chest.",
+      "Squeeze your tummy and bottom.",
+      "Slowly circle it around your head, close to your neck.",
+      "Bring it back to your chest. Do the next one the other way."
+    ],
+    "cues": ["Slow and close", "Body stays still", "Tummy tight"],
+    "mistakes": ["Moving too fast", "Arching your back", "Bumping your head!"],
+    "easier": { "name": "Light halo", "how": "Use a 1kg hand weight held with both hands." },
+    "harder": { "name": "Kneeling halo", "how": "Do it kneeling tall so your core works harder." },
+    "adultWatch": true
+  },
+  {
+    "id": "kb-goblet-squat",
+    "name": "Kettlebell Goblet Squat",
+    "equipment": ["4kg kettlebell"],
+    "illustration": "kb-goblet-squat",
+    "summary": "Hold the kettlebell by the horns at your chest and squat down tall.",
+    "steps": [
+      "Hold the kettlebell by the horns against your chest.",
+      "Feet a bit wider than hips, toes turned out a little.",
+      "Sit down between your heels, chest up.",
+      "Push the floor away to stand up tall."
+    ],
+    "cues": ["Kettlebell hugs your chest", "Elbows inside knees", "Proud chest"],
+    "mistakes": ["Kettlebell pulling you forward", "Knees caving in", "Heels lifting"],
+    "easier": { "name": "Box goblet squat", "how": "Squat down to touch a chair, then stand." },
+    "harder": { "name": "Pause squat", "how": "Pause 2 seconds at the bottom." },
+    "adultWatch": true
+  },
+  {
+    "id": "kb-swing",
+    "name": "Kettlebell Swing",
+    "equipment": ["4kg kettlebell"],
+    "illustration": "kb-swing",
+    "summary": "Only once your deadlift hinge is solid: snap your hips to float the kettlebell to chest height.",
+    "steps": [
+      "Only try this when an adult says your deadlift hinge looks great.",
+      "Hinge and hold the kettlebell with both hands, a little in front of you.",
+      "Hike it back between your legs like a football snap.",
+      "Snap your hips forward and stand tall — the kettlebell floats up to chest height.",
+      "Let it swing back and hinge again. Arms are just ropes."
+    ],
+    "cues": ["Hips do the work, not arms", "Stand tall like a plank at the top", "Chest height only"],
+    "mistakes": ["Lifting with your arms", "Squatting instead of hinging", "Swinging above your head"],
+    "easier": { "name": "More deadlifts", "how": "Stick with kettlebell deadlifts until your hinge is solid." },
+    "harder": { "name": "Count the pauses", "how": "Do 3 swings, then park the kettlebell safely. Repeat. Perfect reps only." },
+    "adultWatch": true,
+    "safety": "Make sure there's lots of space in front and behind. An adult must watch every swing."
+  },
+  {
+    "id": "battle-rope-waves",
+    "name": "Battle Rope Waves",
+    "equipment": ["Battle rope"],
+    "illustration": "battle-rope",
+    "summary": "Make waves with the rope in short, speedy bursts.",
+    "steps": [
+      "Hold one end of the rope in each hand. Step back so there's a little slack.",
+      "Stand in a half squat: feet apart, knees bent, chest up.",
+      "Move your arms up and down quickly to make waves.",
+      "Keep your legs and body steady."
+    ],
+    "cues": ["Half squat, chest up", "Arms do the waves", "Breathe!"],
+    "mistakes": ["Standing straight with locked knees", "Leaning too far forward", "Holding your breath"],
+    "easier": { "name": "Slow waves", "how": "Make big, slow waves." },
+    "harder": { "name": "Alternate waves", "how": "Move arms one at a time to make two different waves." },
+    "safety": "Anchor the rope securely and keep a clear space around you."
+  },
+  {
+    "id": "band-chest-press",
+    "name": "Band Chest Press",
+    "equipment": ["Resistance band"],
+    "illustration": "band-press",
+    "summary": "Push the band forward from your chest like a big push.",
+    "steps": [
+      "Wrap a light band around your upper back, under your arms, holding one end in each hand.",
+      "Stand tall with one foot slightly in front.",
+      "Push your hands straight forward until your arms are straight.",
+      "Slowly bring them back to your chest."
+    ],
+    "cues": ["Push straight forward", "Tummy tight", "Slow return"],
+    "mistakes": ["Shrugging", "Leaning forward", "Letting the band snap back"],
+    "easier": { "name": "Lighter band", "how": "Use the lightest band or hold it closer to the ends." },
+    "harder": { "name": "One arm at a time", "how": "Press one arm at a time, keeping your body facing forward." }
+  },
+  {
+    "id": "push-up-hold",
+    "name": "Push-up Handle Hold",
+    "equipment": ["Push-up handles"],
+    "illustration": "plank-high",
+    "summary": "Hold the top of a push-up on the handles — strong and straight.",
+    "steps": [
+      "Put the handles under your shoulders.",
+      "Hold them and step back into a high plank (knees down is OK).",
+      "Push the floor away so your upper back is a little rounded, not sagging.",
+      "Hold still and breathe."
+    ],
+    "cues": ["Straight line", "Push the floor away", "Breathe"],
+    "mistakes": ["Hips sagging", "Bottom up high", "Shoulders up by ears"],
+    "easier": { "name": "Knee hold", "how": "Keep knees on the floor." },
+    "harder": { "name": "Slow-motion lower", "how": "At the end of the hold, take 3 seconds to lower to the floor." }
+  },
+  {
+    "id": "mini-circuit",
+    "name": "Power Play Mini Circuit",
+    "equipment": ["Bodyweight", "Resistance band", "Push-up handles"],
+    "illustration": "circuit",
+    "summary": "A mini circuit: 5 squats, 5 push-ups (knees OK), 5 band pull-aparts — repeat until the timer ends.",
+    "steps": [
+      "5 bodyweight squats",
+      "5 push-ups on the handles (knees down is OK)",
+      "5 band pull-aparts",
+      "Repeat the round at a steady pace until the timer finishes."
+    ],
+    "cues": ["Good reps only", "Steady pace, not a race", "Breathe between moves"],
+    "mistakes": ["Rushing and getting sloppy", "Skipping full range of motion", "Holding your breath"],
+    "easier": { "name": "3 of each", "how": "Do 3 reps of each move per round." },
+    "harder": { "name": "Perfect rounds", "how": "Do every rep slowly with a 1-second pause at the hardest point." }
+  }
+]
