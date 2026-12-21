@@ -68,7 +68,7 @@ export async function api(path, { method = "GET", body, parent = false } = {}) {
   if (body !== undefined) headers["content-type"] = "application/json";
   if (parent) headers["x-parent-pin"] = parentPin.get() || "";
   const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  const data = await res.json().catch(() => ({}));
+  const data = await res.json();
   if (!res.ok) throw new ApiError(res.status, data.error || `Request failed (${res.status})`);
   return data;
 }
@@ -92,7 +92,7 @@ export function clock(total) {
 }
 
 export function xpBar(level) {
-  const bar = h("div", { class: "xpbar", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(level.progress * 100) }, h("span"));
+  const bar = h("div", { class: "xpbar", role: "progressbar", "aria-label": "Level progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(level.progress * 100) }, h("span"));
   bar.firstChild.style.setProperty("--p", String(level.progress));
   return bar;
 }

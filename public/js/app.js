@@ -1,6 +1,10 @@
+import { customiseAthlete } from "./athlete-editor.js";
+import { athleteFor, clubBar, icon, kitProps, missionMark, portrait } from "./club.js";
 import { illustration } from "./figures.js";
+import { collection, stamp, weekText } from "./stamps.js";
 import { SAFETY_TIPS, api, backButton, formatTarget, h, levelText, mount, topbar, xpBar } from "./util.js";
 import { renderWorkout } from "./workout.js";
+import { savedWorkout } from "./workout-state.js";
 import { renderParent } from "./parent.js";
 import { renderPrint } from "./print.js";
 
@@ -16,6 +20,7 @@ const routes = [
 async function route() {
   document.body.classList.remove("printing");
   const hash = location.hash || "#/";
+  document.body.classList.toggle("club", !/^#\/(parent|print)(\/|$)/.test(hash));
   for (const [re, handler] of routes) {
     const match = hash.match(re);
     if (match) {
@@ -37,166 +42,127 @@ route();
 async function renderPicker() {
   const kids = await api("/api/kids");
   mount(
-    topbar(h("div", { class: "title" }, "💪 Kids Gym"), h("div", { class: "spacer" }), h("a", { class: "btn ghost small", href: "#/parent" }, "🔒 Parents")),
-    h("h1", {}, "Who's working out today?"),
-    kids.length
-      ? h(
-          "div",
-          { class: "grid kids" },
-          kids.map((kid) =>
-            h(
-              "button",
-              { class: "card kid-card", onclick: () => (location.hash = `#/kid/${kid.id}`) },
-              h("span", { class: "avatar", "aria-hidden": "true" }, kid.avatar),
-              h("span", { class: "name" }, kid.name),
-              h("span", { class: "pill" }, `Level ${kid.progress.level.level} · ${kid.progress.level.name}`),
-              kid.progress.streak.current > 0 ? h("span", { class: "muted" }, `🔥 ${kid.progress.streak.current} week streak`) : null,
-            ),
-          ),
-        )
-      : h("div", { class: "card" }, h("p", {}, "No athletes yet! Ask a parent to add you in the Parents area.")),
+    clubBar(null, null, h("a", { class: "bar-link", href: "#/parent" }, icon("lock"), "Parents")),
+    h("section", { class: "lineup" },
+      h("h1", {}, "Who's training ", h("em", {}, "today?")),
+      kids.length ? [
+        h("p", {}, "Pick your name to enter the clubhouse."),
+        h("div", { class: "players" }, kids.map((kid) =>
+          h("a", { class: "player", ...kitProps(kid), href: `#/kid/${kid.id}` },
+            h("span", { class: "player-art" }, portrait(kid)),
+            h("span", { class: "name-strip" }, kid.name, icon("next"))))),
+      ] : h("p", {}, "Ask a grown-up to add your name in ", h("a", { href: "#/parent" }, "Parents"), "."),
+    ),
+  );
+}
+
+const equipment = (plan) => plan.equipment.join(" · ") || "Just you";
+const hasBike = (plan) => plan.items.some(({ exerciseId }) => ["bike-easy", "bike-intervals"].includes(exerciseId));
+const supervision = (plan, adultWatch) => adultWatch ? "Adult watching" : plan.adultNote || hasBike(plan) ? "Adult setup" : "Adult nearby";
+
+function mission(kidId, plan) {
+  const run = savedWorkout(kidId, plan.id);
+  const retry = run?.phase === "save" || run?.phase === "done";
+  const href = `#/kid/${kidId}/${retry ? "workout" : "plan"}/${plan.id}`;
+  return h("a", { class: "mission", href },
+    missionMark(plan.id),
+    h("div", { class: "mission-copy" },
+      h("h3", {}, plan.name),
+      h("p", {}, plan.focus),
+      h("p", { class: "mission-gear" }, equipment(plan)),
+      h("div", { class: "mission-facts" },
+        h("span", { class: "inline-label" }, icon("time"), `${plan.minutes} min`),
+        h("span", { class: "inline-label" }, icon("adult"), supervision(plan, plan.adultWatch))),
+      run ? h("strong", { class: "resume-label" }, retry ? "Retry save" : "Resume mission") : null,
+    ),
+    icon("chevron"),
+  );
+}
+
+function progressHistory({ level, recent, streak }) {
+  return h("details", { class: "personal" },
+    h("summary", {}, "My progress"),
+    h("p", {}, `Level ${level.level} · ${level.name} · ${level.xp} XP`),
+    xpBar(level),
+    h("p", {}, levelText(level)),
+    streak.current ? h("p", {}, `${streak.current} week streak`) : null,
+    h("h3", {}, "Recent practice"),
+    h("ul", {}, recent.map((s) =>
+      h("li", {}, h("span", {}, new Date(s.completedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })),
+        h("span", {}, s.planName, s.finished ? null : " · Partial"), h("strong", {}, `+${s.xp} XP`)))),
   );
 }
 
 async function renderKidHome(kidId) {
   const [progress, plans] = await Promise.all([api(`/api/kids/${kidId}/progress`), api("/api/plans")]);
-  const { kid, level, streak, badges, recent } = progress;
-  const earned = badges.filter((b) => b.earnedAt);
-  mount(
-    topbar(backButton("#/", "← Switch athlete"), h("div", { class: "spacer" })),
-    h(
-      "section",
-      { class: "card hero" },
-      h("span", { class: "avatar", "aria-hidden": "true" }, kid.avatar),
-      h(
-        "div",
-        { class: "info" },
-        h("h1", {}, `Hi ${kid.name}!`),
-        h("div", { class: "pill" }, `Level ${level.level} · ${level.name}`),
-        xpBar(level),
-        h("div", { class: "muted" }, `${level.xp} XP · ${levelText(level)}`),
-        h(
-          "div",
-          { class: "stats" },
-          h("div", { class: "stat" }, h("b", {}, `${streak.thisWeek}/${streak.goal}`), "workouts this week"),
-          h("div", { class: "stat" }, h("b", {}, `🔥 ${streak.current}`), streak.current === 1 ? "week streak" : "weeks streak"),
-          h("div", { class: "stat" }, h("b", {}, `🏅 ${earned.length}`), "badges"),
+  const { kid, level, streak, badges, patches, recent } = progress;
+  const earned = badges.filter((b) => b.earnedAt).sort((a, b) => b.earnedAt.localeCompare(a.earnedAt));
+  const latest = patches[0] ?? earned[0];
+  const returning = latest || recent.length || level.xp;
+  const change = h("button", { class: "outline compact customise", onclick: () => customiseAthlete(kid, (updated) => {
+    Object.assign(kid, updated);
+    render();
+    change.focus();
+  }) }, icon("kit"), "Customise athlete");
+
+  function render() {
+    mount(
+      clubBar("#/", "Athletes", change),
+      h("section", { class: "clubhouse" },
+        h("div", { class: "welcome" },
+          h("div", { class: "team-photo", ...kitProps(kid) }, portrait(kid)),
+          h("div", { class: "welcome-copy" },
+            h("h1", {}, returning ? `Welcome back, ${kid.name}!` : `Hi, ${kid.name}!`),
+            h("p", {}, returning ? weekText(streak) : "Pick a mission to practise at your pace.")),
+          latest ? h("div", { class: "recent-stamp" }, stamp(latest),
+            h("div", {}, patches.length ? "Latest patch" : "Latest badge", h("strong", {}, latest.name))) : null,
         ),
+        h("h2", {}, "Your missions"),
+        plans.length ? h("nav", { class: "missions", "aria-label": "Missions" }, plans.map((p) => mission(kidId, p)))
+          : h("p", {}, "Ask an adult to add a plan in Parents."),
+        collection(patches, earned),
+        returning ? progressHistory(progress) : null,
       ),
-    ),
-    h(
-      "section",
-      { class: "section" },
-      h("h2", {}, "Pick a workout"),
-      h(
-        "div",
-        { class: "grid plans" },
-        plans.map((plan) =>
-          h(
-            "button",
-            { class: "card plan-card", style: { "--plan": plan.color }, onclick: () => (location.hash = `#/kid/${kid.id}/plan/${plan.id}`) },
-            h("span", { class: "emoji", "aria-hidden": "true" }, plan.emoji),
-            h("span", { class: "name" }, plan.name),
-            h("span", { class: "muted" }, plan.focus),
-            h("span", { class: "pill" }, `⏱ about ${plan.minutes} min`),
-          ),
-        ),
-      ),
-    ),
-    h(
-      "section",
-      { class: "section card" },
-      h("h2", {}, "Badges"),
-      h(
-        "div",
-        { class: "badges" },
-        badges.map((b) =>
-          h(
-            "div",
-            { class: `badge${b.earnedAt ? "" : " locked"}`, title: b.description },
-            h("span", { class: "icon", "aria-hidden": "true" }, b.emoji),
-            h("span", { class: "bname" }, b.name),
-            h("div", { class: "tiny muted" }, b.description),
-          ),
-        ),
-      ),
-    ),
-    recent.length
-      ? h(
-          "section",
-          { class: "section card" },
-          h("h2", {}, "Recent workouts"),
-          h(
-            "table",
-            { class: "data" },
-            h("thead", {}, h("tr", {}, h("th", {}, "Day"), h("th", {}, "Workout"), h("th", {}, "Good form"), h("th", {}, "XP"))),
-            h(
-              "tbody",
-              {},
-              recent.map((s) =>
-                h(
-                  "tr",
-                  {},
-                  h("td", {}, new Date(s.completedAt).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })),
-                  h("td", {}, s.planName),
-                  h("td", {}, `⭐ ${s.goodFormCount}/${s.exercisesCompleted}`),
-                  h("td", {}, `+${s.xp}`),
-                ),
-              ),
-            ),
-          ),
-        )
-      : null,
-  );
+    );
+  }
+  render();
 }
 
 async function renderPlanIntro(kidId, planId) {
-  const { plan, exercises } = await api(`/api/plans/${planId}`);
-  const needsAdult = plan.items.some((i) => exercises[i.exerciseId].adultWatch);
+  const [{ plan, exercises }, { kid }] = await Promise.all([api(`/api/plans/${planId}`), api(`/api/kids/${kidId}/progress`)]);
+  const athlete = athleteFor(kid);
+  const needsAdult = plan.items.some((i) => i.optional || exercises[i.exerciseId].adultWatch);
+  const saved = savedWorkout(kidId, plan.id);
+  const moveList = (name, moves) => moves.length
+    ? h("p", { class: "prep-list" }, h("strong", {}, `${name}: `), moves.map((m) => m.name).join(", ")) : null;
   mount(
-    topbar(backButton(`#/kid/${kidId}`), h("div", { class: "spacer" }), h("a", { class: "btn secondary small", href: `#/print/${plan.id}` }, "🖨 Print")),
-    h(
-      "section",
-      { class: "card", style: { borderTop: `10px solid ${plan.color}` } },
-      h("h1", {}, `${plan.emoji} ${plan.name}`),
-      h("p", { class: "muted" }, plan.focus),
+    clubBar(`#/kid/${kidId}`, "Clubhouse", h("a", { class: "bar-link", href: `#/print/${plan.id}` }, icon("print"), "Print")),
+    h("section", { class: "brief" },
+      h("div", { class: "mission-title" }, missionMark(plan.id),
+        h("div", {}, h("h1", {}, plan.name), h("p", {}, plan.focus))),
       h("p", {}, plan.description),
-      h("div", { class: "row", style: { justifyContent: "flex-start" } }, h("span", { class: "pill" }, `⏱ about ${plan.minutes} min`), plan.equipment.map((e) => h("span", { class: "pill good" }, e))),
+      h("div", { class: "brief-facts" },
+        h("span", { class: "inline-label" }, icon("time"), `About ${plan.minutes} min`),
+        h("span", { class: "inline-label" }, icon("adult"), supervision(plan, needsAdult))),
+      h("p", {}, h("strong", {}, "You'll need: "), equipment(plan)),
+      h("div", { class: "safety-check" },
+        h("h2", { class: "inline-label" }, icon("safety"), "Safety first"),
+        h("ul", {}, SAFETY_TIPS.map((t) => h("li", {}, t))),
+        needsAdult ? h("strong", {}, "Ask an adult to watch the marked moves.") : null,
+        hasBike(plan) ? h("strong", {}, "Ask an adult to check your bike seat before you start.") : null,
+        plan.adultNote ? h("p", {}, h("strong", {}, "Grown-ups: "), plan.adultNote) : null),
+      h("a", { class: "btn primary", href: `#/kid/${kidId}/workout/${plan.id}` }, icon("play"), saved ? "Resume mission" : "Start mission"),
+      h("h2", {}, "Training plan"),
+      moveList("Warm-up", plan.warmup),
+      h("ol", { class: "move-list" }, plan.items.map((item) => {
+        const ex = exercises[item.exerciseId];
+        return h("li", {},
+          h("div", { class: "move-poses", html: illustration(ex.illustration, { title: ex.name, exerciseId: ex.id, athlete }) }),
+          h("div", {}, h("strong", {}, ex.name, item.optional ? " · Optional" : ""),
+            h("p", {}, `${formatTarget(item)}${ex.perSide ? " each side" : ""}`),
+            ex.adultWatch || item.optional ? h("span", { class: "inline-label" }, icon("adult"), "Adult watching") : null));
+      })),
+      moveList("Cool-down", plan.cooldown),
     ),
-    h(
-      "section",
-      { class: "section safety" },
-      h("strong", {}, "⚠️ Safety first"),
-      h("ul", {}, SAFETY_TIPS.map((t) => h("li", {}, t)), needsAdult ? h("li", {}, h("strong", {}, "Some moves need an adult watching, especially the first few times.")) : null),
-      plan.adultNote ? h("p", { style: { margin: "8px 0 0" } }, h("strong", {}, "Grown-ups: "), plan.adultNote) : null,
-    ),
-    h(
-      "section",
-      { class: "section card" },
-      h("h2", {}, "What you'll do"),
-      h("p", { class: "muted" }, `Warm-up: ${plan.warmup.map((w) => w.name).join(", ")}`),
-      h(
-        "ul",
-        { class: "ex-list" },
-        plan.items.map((item) => {
-          const ex = exercises[item.exerciseId];
-          return h(
-            "li",
-            {},
-            h("div", { class: "thumb", html: illustration(ex.illustration, { title: ex.name }) }),
-            h(
-              "div",
-              {},
-              h("strong", {}, ex.name),
-              item.optional ? h("span", { class: "pill warn", style: { marginLeft: "8px" } }, "Bonus") : null,
-              h("div", { class: "muted" }, `${formatTarget(item)}${ex.perSide ? " each side" : ""}`),
-              ex.adultWatch ? h("div", { class: "tiny", style: { color: "#b91c1c", fontWeight: 700 } }, "👀 Adult watching") : null,
-            ),
-          );
-        }),
-      ),
-      h("p", { class: "muted", style: { marginTop: "12px" } }, `Cool-down: ${plan.cooldown.map((w) => w.name).join(", ")}`),
-    ),
-    h("div", { class: "section" }, h("button", { class: "big wide good", onclick: () => (location.hash = `#/kid/${kidId}/workout/${plan.id}`) }, "Let's go! ▶")),
   );
 }

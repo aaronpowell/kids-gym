@@ -1,15 +1,15 @@
 # kids-gym
 
-A small, technique-first workout app for kids, made for a home gym and run on the home LAN. Kids pick their name, pick a plan and get walked through a warm-up, then one exercise at a time with:
+A small, technique-first workout app for kids, made for a home gym and run on the home LAN. Kids pick their name and choose a mission in the clubhouse. Each mission shows the equipment, time and adult help needed before the warm-up.
 
-- simple illustrations
-- short steps and 2-3 technique cues
-- common mistakes to watch for
-- easier and harder versions
-- a rep counter or countdown timer, plus rest timers
-- a cool-down
+**Customise athlete** previews skin tone, hairstyle, hair and eye colours, jersey and shorts colours, glasses and a headband. All options are available from the start. **Save** updates just that profile in the picker, clubhouse and exercise demos, including stills. **Cancel** keeps the previous look. Existing profiles keep their original look and saved jersey until edited. Parent emojis, printed plans and rewards are separate.
 
-They earn XP, levels, weekly streaks and badges for **showing up, finishing exercises, rating their effort honestly and practising good form**. XP never comes from lifting more weight.
+- **Learn:** choose a version and watch an illustrated athlete. Pause, replay, slow down or switch to still poses. Devices set to reduce motion start with stills. Playback never changes the exercise timer.
+- **Do:** follow one cue and the set target. Count reps away from the screen, put the equipment down, then confirm the whole set once. Timed moves run hands-free, including left, changeover, right and rest when needed.
+- **Check in:** pick an effort face and reflect on the cue. "Got it", "Still practising" and "Show me again" all earn the same credit.
+- **Finish:** cool down, see the skills practised and collect patches. Stop early at any time and save partial practice without marking the workout finished.
+
+Patches recognise practice, not verified form. Neither speed, weight nor the difficulty chosen earns extra points.
 
 Parents get a PIN-protected area to manage kids, edit plans and exercises, and see each kid's history. Every plan has a printable A4 sheet with a 4-week tick tracker.
 
@@ -18,13 +18,13 @@ Parents get a PIN-protected area to manage kids, edit plans and exercises, and s
 ## What's inside
 
 - **6 starter plans** (~20-25 min each): Gym Basics, Row & Core, Bike & Balance, Light Weights Form, Kettlebell Skills and Power Play.
-- **30 exercises**, each with steps, cues, common mistakes, an easier and a harder version, and an original SVG line drawing.
+- **30 exercises**, each with steps, cues, common mistakes, an easier and a harder version, and local SVG demonstrations.
 - **Equipment used:** rowing machine, stationary bike, resistance bands, flat bench, 2kg dumbbells, 1kg hand weights, 4kg kettlebell, push-up handles, battle rope, a low step (such as the bottom stair) and bodyweight. No weight plates or plate-loaded bars.
 - **Gamification:**
-  - **XP** for finishing a workout, the warm-up and cool-down, each completed exercise, each honest effort rating and each good-form tick.
+  - **XP** for completed main exercises, their effort and cue check-ins, warm-up and cool-down with practice, and finishing all main exercises. Doing or skipping a bonus makes no difference to points or badges. Empty sessions earn nothing.
   - **10 levels**, from "Warm-Up Rookie" up to "Gym Legend".
-  - **Weekly streaks**: a week counts when the kid hits the weekly goal, 2 workouts by default.
-  - **14 badges.**
+  - **Weekly streaks** count different days of practice from Monday to Sunday, including saved partial practice. Two sessions on one day count as one day.
+  - **6 skill patches** and **14 badges**. Only earned awards appear in the clubhouse.
 - **Printing:** each plan has a black-and-white-friendly A4 page (`/#/print/<plan-id>`, or `/#/print/all` for every plan). It covers warm-up and cool-down, exercises with cues, sets/reps/time, easier and harder versions, and a 4-week tracker. Print it from the browser.
 
 ## Run it with Docker
@@ -71,12 +71,16 @@ volumes:
 | `DATA_DIR` | `/data` in the image (`./data` locally) | Where the SQLite database (`kids-gym.sqlite`) lives. |
 | `KIDS` | _(none)_ | Kid profiles to create on start-up, as `Name:age,Name:age` (age optional). Existing kids are kept; ages are updated. You can also add kids in the parent area. |
 | `PARENT_PIN` | `1234` | PIN for the parent area. **Set this.** A warning is logged and shown in the parent area while the default is used. |
-| `WEEKLY_GOAL` | `2` | Workouts per week needed to keep a weekly streak going (1-7). |
+| `WEEKLY_GOAL` | `2` | Distinct practice days per week needed to keep a weekly streak going (1-7). |
 | `TZ` | `UTC` | Time zone used to decide which day and week a workout belongs to, e.g. `Australia/Sydney`. |
 
 ### Data
 
-Everything lives in a single SQLite file in `/data`. Mount a volume there and back it up like any other homelab volume.
+Profiles, content and saved practice live in SQLite in `/data`. Mount a volume there and back it up before upgrading. Version 0.2 upgrades a 0.1 database on first start, retaining profiles, history, XP, badges and parent edits. Nonempty v0.1 workouts still count as finished, even if a move was skipped. The new scoring rules don't change past XP.
+
+The upgrade fills in missing targets for unchanged starter variations (shorter row intervals, seated band rows and the mini circuit). In Parents → Exercises, **Version targets** can override the plan's seconds, reps or side setting; keep the written instructions in sync.
+
+In-progress workouts and pending saves are stored separately for each athlete and plan **in the browser on that device**. Leaving the workout pauses the clock. Return to the same mission in the same browser to resume or retry a save. A retry uses the same attempt ID, so losing the reply after a successful save won't give double credit. Don't clear site data until practice is saved.
 
 The starter plans and exercises come from [`content/`](content) and are loaded into the database on first start. After that:
 
@@ -95,6 +99,7 @@ npm install          # dev tools only (TypeScript for type-checking)
 npm run dev          # http://localhost:8080, data in ./data
 npm test             # unit + API tests (node:test)
 npm run typecheck
+npm run check        # type-check and run all tests
 ```
 
 Container smoke test (runs the image and checks it serves the UI and API and writes to the data volume):
@@ -109,7 +114,8 @@ sh scripts/smoke-test.sh kids-gym:test
 ```
 content/              starter exercises and plans (JSON, version controlled)
 public/               web UI (index.html, styles, print styles, JS modules)
-public/js/figures.js  stick-figure illustration generator
+public/js/figures.js  movement playback, illustrated stills and monochrome print poses
+public/js/workout-state.js  variation targets, set transitions and resumable clocks
 src/                  server: config, content validation, gamification rules, SQLite store, HTTP API
 test/                 tests
 scripts/              container smoke test
@@ -121,4 +127,4 @@ Pushing a `v*` tag (e.g. `v1.2.3`) runs `.github/workflows/release.yml`. It buil
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled Nunito font is licensed under the [SIL Open Font License](public/fonts/LICENSE).

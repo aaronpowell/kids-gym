@@ -140,7 +140,7 @@
     ],
     "cues": ["Push with your legs", "Count 1 out, 2-3 back in", "Tall back"],
     "mistakes": ["Rushing back up the slide", "Pulling handle up to your chin", "Rowing so hard your form falls apart"],
-    "easier": { "name": "Shorter bursts", "how": "Row for 20 seconds instead of the full time." },
+    "easier": { "name": "Shorter bursts", "how": "Row for 20 seconds instead of the full time.", "seconds": 20 },
     "harder": { "name": "Steady strokes", "how": "Keep the same smooth rhythm for every interval — count your strokes and try to match them." },
     "safety": "Keep fingers clear of the chain and seat rail."
   },
@@ -342,7 +342,7 @@
     ],
     "cues": ["Flat back like a table", "Elbow to your pocket", "Don't twist"],
     "mistakes": ["Twisting the body to lift", "Rounding your back", "Pulling with your hand instead of your elbow"],
-    "easier": { "name": "Band row", "how": "Do seated band rows instead." },
+    "easier": { "name": "Band row", "how": "Do seated band rows instead.", "perSide": false },
     "harder": { "name": "Pause at the top", "how": "Hold the dumbbell at your hip for 2 seconds each rep." },
     "perSide": true,
     "adultWatch": true,
@@ -544,7 +544,7 @@
     ],
     "cues": ["Good reps only", "Steady pace, not a race", "Breathe between moves"],
     "mistakes": ["Rushing and getting sloppy", "Skipping full range of motion", "Holding your breath"],
-    "easier": { "name": "3 of each", "how": "Do 3 reps of each move per round." },
+    "easier": { "name": "3 of each", "how": "Do 3 reps of each move per round.", "reps": 3 },
     "harder": { "name": "Perfect rounds", "how": "Do every rep slowly with a 1-second pause at the hardest point." }
   }
 ]

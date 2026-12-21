@@ -142,6 +142,14 @@ function kidRow(kid) {
 }
 
 // ---------- progress ----------
+function historyMove(move) {
+  const check = { "got-it": "Got it", practising: "Still practising", again: "Show me again" }[move.reflection];
+  const partial = move.setsDone ? `${move.setsDone} set${move.setsDone === 1 ? "" : "s"}` : "part of a set";
+  const status = move.completed ? "✓" : move.practised ? partial : "Skipped";
+  const details = [move.version !== "normal" && move.version, move.effort?.replace("-", " "), check].filter(Boolean);
+  return h("div", { class: move.practised ? "" : "muted" }, `${status} ${move.name}`, details.length ? ` — ${details.join(" · ")}` : "");
+}
+
 async function progressTab(arg) {
   const kids = await api("/api/kids");
   if (!kids.length) return shell("progress", h("p", { class: "card" }, "No kids yet."));
@@ -167,9 +175,9 @@ async function progressTab(arg) {
         "div",
         { class: "stats" },
         h("div", { class: "stat" }, h("b", {}, stats.totalWorkouts), "workouts"),
-        h("div", { class: "stat" }, h("b", {}, `${streak.thisWeek}/${streak.goal}`), "this week"),
+        h("div", { class: "stat" }, h("b", {}, `${streak.thisWeek}/${streak.goal}`), "practice days this week"),
         h("div", { class: "stat" }, h("b", {}, `${streak.current} / ${streak.best}`), "streak / best"),
-        h("div", { class: "stat" }, h("b", {}, stats.totalGoodForm), "good-form ticks"),
+        h("div", { class: "stat" }, h("b", {}, stats.totalGoodForm), "form check-ins"),
         h("div", { class: "stat" }, h("b", {}, `${effortCounts.easy}/${effortCounts["just-right"]}/${effortCounts.hard}`), "easy/right/hard"),
         h("div", { class: "stat" }, h("b", {}, badges.filter((b) => b.earnedAt).length), "badges"),
       ),
@@ -185,7 +193,7 @@ async function progressTab(arg) {
         ? h(
             "table",
             { class: "data" },
-            h("thead", {}, h("tr", {}, h("th", {}, "When"), h("th", {}, "Plan"), h("th", {}, "Exercises (⭐ = good form)"), h("th", {}, "XP"), h("th", {}, ""))),
+            h("thead", {}, h("tr", {}, h("th", {}, "When"), h("th", {}, "Plan"), h("th", {}, "Exercises and check-ins"), h("th", {}, "XP"), h("th", {}, ""))),
             h(
               "tbody",
               {},
@@ -194,14 +202,9 @@ async function progressTab(arg) {
                   "tr",
                   {},
                   h("td", {}, new Date(s.completedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })),
-                  h("td", {}, s.planName, h("div", { class: "tiny muted" }, `${s.warmupDone ? "✓" : "✗"} warm-up · ${s.cooldownDone ? "✓" : "✗"} cool-down`)),
-                  h(
-                    "td",
-                    {},
-                    s.exercises.map((e) =>
-                      h("div", { class: e.completed ? "" : "muted" }, `${e.completed ? (e.goodForm ? "⭐" : "•") : "⏭"} ${e.name}${e.effort ? ` — ${e.effort.replace("-", " ")}` : ""}`),
-                    ),
-                  ),
+                  h("td", {}, s.planName, s.finished ? null : h("div", {}, "Partial practice"),
+                    h("div", { class: "tiny muted" }, `${s.warmupDone ? "✓" : "✗"} warm-up · ${s.cooldownDone ? "✓" : "✗"} cool-down`)),
+                  h("td", {}, s.exercises.map(historyMove)),
                   h("td", {}, `+${s.xp}`),
                   h("td", {}, h("button", {
                     class: "small danger",
@@ -365,7 +368,7 @@ async function exercisesTab(arg) {
         h(
           "li",
           {},
-          h("div", { class: "thumb", html: illustration(ex.illustration, { title: ex.name }) }),
+          h("div", { class: "thumb", html: illustration(ex.illustration, { title: ex.name, exerciseId: ex.id }) }),
           h("div", { style: { flex: 1 } }, h("strong", {}, ex.name), h("div", { class: "muted tiny" }, ex.equipment.join(", ")), ex.adultWatch ? h("div", { class: "tiny" }, "👀 adult watching") : null),
           h("a", { class: "btn small", href: `#/parent/exercises/${ex.id}` }, "Edit"),
         ),
@@ -384,6 +387,25 @@ async function exerciseEditor(id) {
 
   const input = (value, attrs = {}) => h("input", { value: value ?? "", ...attrs });
   const area = (value, rows = 4) => { const t = h("textarea", { rows }); t.value = value ?? ""; return t; };
+  const targets = (label, variant) => {
+    const seconds = input(variant.seconds, { type: "number", min: 5, max: 600, placeholder: "Plan" });
+    const reps = input(variant.reps, { type: "number", min: 1, max: 30, placeholder: "Plan" });
+    const side = h("select", {},
+      h("option", { value: "" }, "As usual"),
+      h("option", { value: "both", selected: variant.perSide === false }, "Together"),
+      h("option", { value: "each", selected: variant.perSide === true }, "Each side"));
+    return {
+      fields: h("div", { class: "inline" },
+        h("label", {}, `${label} seconds`, seconds), h("label", {}, `${label} reps`, reps), h("label", {}, "Sides", side)),
+      values: () => ({
+        seconds: seconds.value ? Number(seconds.value) : undefined,
+        reps: reps.value ? Number(reps.value) : undefined,
+        perSide: side.value ? side.value === "each" : undefined,
+      }),
+    };
+  };
+  const easier = targets("Easier", ex.easier);
+  const harder = targets("Harder", ex.harder);
   const f = {
     id: input(ex.id, { required: true, pattern: "[a-z0-9][a-z0-9-]*" }),
     name: input(ex.name, { required: true }),
@@ -419,8 +441,8 @@ async function exerciseEditor(id) {
       steps: lines(f.steps.value),
       cues: lines(f.cues.value),
       mistakes: lines(f.mistakes.value),
-      easier: { name: f.easierName.value, how: f.easierHow.value },
-      harder: { name: f.harderName.value, how: f.harderHow.value },
+      easier: { name: f.easierName.value, how: f.easierHow.value, ...easier.values() },
+      harder: { name: f.harderName.value, how: f.harderHow.value, ...harder.values() },
       perSide: f.perSide.checked,
       adultWatch: f.adultWatch.checked,
       safety: f.safety.value,
@@ -445,6 +467,10 @@ async function exerciseEditor(id) {
       h("label", {}, "Common mistakes — one per line", f.mistakes),
       h("div", { class: "inline" }, h("label", {}, "Easier version", f.easierName), h("label", {}, "How", f.easierHow)),
       h("div", { class: "inline" }, h("label", {}, "Harder version", f.harderName), h("label", {}, "How", f.harderHow)),
+      h("details", { open: [ex.easier, ex.harder].some((v) => v.seconds || v.reps || v.perSide !== undefined) },
+        h("summary", {}, "Version targets (optional)"),
+        h("p", { class: "muted tiny" }, "These change the counter or timer. Keep the instructions above in sync."),
+        easier.fields, harder.fields),
       h("label", {}, "Safety note (optional)", f.safety),
       h("div", { class: "row", style: { justifyContent: "flex-start" } }, h("label", { class: "check" }, f.perSide, "Each side"), h("label", { class: "check" }, f.adultWatch, "Adult should watch")),
       h("h3", {}, "Illustration"),

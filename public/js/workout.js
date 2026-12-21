@@ -1,420 +1,386 @@
-import { illustration } from "./figures.js";
-import { SAFETY_TIPS, api, beep, clock, formatTarget, h, levelText, mount, topbar, xpBar } from "./util.js";
-
-let activeTimer = null;
-function stopTimer() {
-  if (activeTimer) clearInterval(activeTimer);
-  activeTimer = null;
-}
-window.addEventListener("hashchange", stopTimer);
+import { brand, icon } from "./club.js";
+import { demoView } from "./demo.js";
+import { coachingCue } from "./figures.js";
+import { renderFinish } from "./stamps.js";
+import { api, beep, clock, h, mount, topbar } from "./util.js";
+import {
+  exerciseResult, nextStep, openWorkout, pause, remaining, resume, savedWorkout,
+  selectedExercise, stage, startSet, submission, targetFor, targetText, workoutKey,
+} from "./workout-state.js";
 
 const EFFORTS = [
-  { id: "easy", emoji: "😌", label: "Easy" },
-  { id: "just-right", emoji: "😊", label: "Just right" },
-  { id: "hard", emoji: "😅", label: "Hard" },
+  ["easy", "Easy", "😌"],
+  ["just-right", "Just right", "😊"],
+  ["hard", "Hard", "😅"],
 ];
+const REFLECTIONS = [
+  ["got-it", "Got it"],
+  ["practising", "Still practising"],
+  ["again", "Show me again"],
+];
+const VERSIONS = [["easier", "Easier"], ["normal", "Normal"], ["harder", "Harder"]];
 
-const storageKey = (kidId, planId) => `kids-gym.workout.${kidId}.${planId}`;
-
-/** A countdown ring. Calls onDone once when it reaches zero. */
-function countdown(seconds, { rest = false, autoStart = false, onDone }) {
-  let remaining = seconds;
-  let running = false;
-  let endsAt = 0;
-  const number = h("div", { class: "big-number" }, clock(remaining));
-  const ring = h("div", { class: `timer-ring${rest ? " rest" : ""}`, role: "timer", "aria-live": "off" }, h("div", {}, number));
-  const toggle = h("button", { class: rest ? "secondary" : "", onclick: () => (running ? pause() : start()) }, "▶ Start");
-  const paint = () => {
-    number.textContent = clock(Math.ceil(remaining));
-    ring.style.setProperty("--p", String(1 - remaining / seconds));
-  };
-  function tick() {
-    remaining = Math.max(0, (endsAt - Date.now()) / 1000);
-    paint();
-    if (remaining <= 3.05 && remaining > 0 && Math.abs(remaining - Math.round(remaining)) < 0.13) beep(660, 90);
-    if (remaining <= 0) {
-      stopTimer();
-      running = false;
-      toggle.textContent = "✓ Done";
-      toggle.disabled = true;
-      beep(990, 350);
-      onDone?.();
-    }
-  }
-  function start() {
-    stopTimer();
-    running = true;
-    endsAt = Date.now() + remaining * 1000;
-    toggle.textContent = "⏸ Pause";
-    activeTimer = setInterval(tick, 125);
-  }
-  function pause() {
-    stopTimer();
-    running = false;
-    toggle.textContent = "▶ Keep going";
-  }
-  paint();
-  if (autoStart) start();
-  return h("div", { class: "counter-box" }, ring, h("div", { class: "row" }, toggle));
+function supervision(ex, item, version) {
+  const bench = ex.illustration === "push-up-knees" && version === "easier";
+  const adult = ex.adultWatch || item.optional || bench;
+  const setup = ex.id === "step-up" || ex.id === "single-leg-balance" ? ex.steps[0] : null;
+  if (!adult && !ex.safety && !setup) return null;
+  return h("div", { class: "alert" }, icon(adult ? "adult" : "safety"),
+    h("p", {}, adult ? h("strong", {}, bench ? "Ask an adult to hold the bench. " : "Adult watching. ") : null,
+      [ex.safety, setup].filter(Boolean).join(" ")));
 }
 
-function progressDots(total, current) {
-  return h(
-    "div",
-    { class: "progress-dots", "aria-label": `Exercise ${current + 1} of ${total}` },
-    Array.from({ length: total }, (_, i) => h("span", { class: i < current ? "done" : i === current ? "current" : "" })),
-  );
+function guide(ex, item, version, target) {
+  if (ex.id === "mini-circuit" && target.mode === "time") {
+    return target.reps ? `${target.reps} each: squats, push-ups, band pull-aparts.` : ex.steps.slice(0, 3).join(" · ");
+  }
+  if (ex.id === "row-technique" && version === "easier") return null;
+  if (ex.id === "handle-push-up" && version !== "normal") return null;
+  if (ex.id === "push-up-hold" && version === "harder") return "Lower slowly for 3 seconds at the end.";
+  if (target.perSide && target.mode === "reps") {
+    return ["dead-bug", "bird-dog"].includes(ex.illustration) ? "Alternate sides" : "Left first, then right";
+  }
+  if (item.optional || target.perSide || ex.perSide || ex.id === "bike-intervals") return null;
+  return item.note;
 }
 
 export async function renderWorkout(kidId, planId) {
-  const [{ plan, exercises }, progress] = await Promise.all([api(`/api/plans/${planId}`), api(`/api/kids/${kidId}/progress`)]);
-  const kid = progress.kid;
-  const key = storageKey(kidId, planId);
-  const saved = JSON.parse(sessionStorage.getItem(key) || "null");
-  const state = saved && saved.planId === planId ? saved : {
-    planId,
-    phase: plan.warmup.length ? "warmup" : "exercise",
-    warmIdx: 0,
-    itemIdx: 0,
-    set: 1,
-    version: "normal",
-    warmupDone: false,
-    cooldownDone: false,
-    results: [],
-    pending: null,
-  };
-  const save = () => sessionStorage.setItem(key, JSON.stringify(state));
+  const key = workoutKey(kidId, planId);
+  const home = `#/kid/${kidId}`;
+  const route = location.hash;
+  const playback = { slow: false };
+  let state = savedWorkout(kidId, planId);
+  let interval;
+  let demo;
 
-  const header = (label) =>
-    topbar(
-      h("button", {
-        class: "ghost small",
-        onclick: () => {
-          if (confirm("Stop this workout? Your progress in it won't be saved.")) {
-            sessionStorage.removeItem(key);
-            location.hash = `#/kid/${kidId}`;
-          }
-        },
-      }, "✕ Stop"),
-      h("div", { class: "spacer" }),
-      h("div", { class: "title" }, `${kid.avatar} ${label}`),
-    );
-
-  function go(patch) {
-    stopTimer();
-    Object.assign(state, patch);
-    save();
-    render();
+  // A lost response may follow a successful commit. Retry the original payload
+  // before looking up a plan which a parent might since have edited or removed.
+  if (state?.phase === "save") return finish();
+  const [{ plan, exercises }, { kid }] = await Promise.all([api(`/api/plans/${planId}`), api(`/api/kids/${kidId}/progress`)]);
+  if (location.hash !== route) return;
+  state = openWorkout(plan, exercises, state);
+  if (state.phase === "save") {
+    persist();
+    return finish();
   }
 
-  function render() {
+  const pausable = () => ["warmup", "do", "rest", "switch", "cooldown"].includes(state.phase);
+  const item = () => plan.items[state.itemIdx];
+  const exercise = () => selectedExercise(exercises[item().exerciseId], state.version);
+
+  function release() {
+    clearInterval(interval);
+    demo?.destroy();
+    demo = null;
+  }
+
+  function persist() {
+    const snapshot = state.phase !== "save" && pausable() ? pause(state, performance.now()) : state;
+    localStorage.setItem(key, JSON.stringify(snapshot));
+    sessionStorage.removeItem(key);
+  }
+
+  function leave() {
+    if (pausable()) persist();
+    release();
+    document.removeEventListener("visibilitychange", hide);
+    window.removeEventListener("pagehide", pauseActivity);
+    window.removeEventListener("hashchange", leave);
+  }
+
+  function pauseActivity() {
+    if (pausable() && !state.paused) go(pause(state, performance.now()));
+  }
+
+  function hide() {
+    if (document.hidden) pauseActivity();
+  }
+
+  document.addEventListener("visibilitychange", hide);
+  window.addEventListener("pagehide", pauseActivity);
+  window.addEventListener("hashchange", leave);
+  go(state);
+
+  function go(update) {
+    release();
+    state = { ...state, ...update };
+    if (state.remainingMs !== null && !state.paused) state = resume(state, performance.now());
+    persist();
     switch (state.phase) {
       case "warmup":
-        return renderMoves("warmup");
-      case "exercise":
-        return renderExercise();
+      case "cooldown":
       case "rest":
-        return renderRest();
+        return renderBreak();
+      case "learn":
+        return renderLearn();
+      case "do":
+      case "switch":
+        return renderSet();
       case "rate":
         return renderRate();
-      case "cooldown":
-        return renderMoves("cooldown");
-      default:
+      case "save":
+        leave();
         return finish();
+      default:
+        throw new Error("This practice could not be resumed. Ask an adult to check it.");
     }
   }
 
-  function renderMoves(kind) {
-    const list = kind === "warmup" ? plan.warmup : plan.cooldown;
-    const idx = kind === "warmup" ? state.warmIdx : state.coolIdx ?? 0;
-    const move = list[idx];
-    const isLast = idx >= list.length - 1;
-    const next = () => {
-      if (!isLast) return go(kind === "warmup" ? { warmIdx: idx + 1 } : { coolIdx: idx + 1 });
-      if (kind === "warmup") go({ phase: "exercise", warmupDone: true });
-      else go({ phase: "done", cooldownDone: true });
-    };
-    const skipAll = () => (kind === "warmup" ? go({ phase: "exercise", warmupDone: false }) : go({ phase: "done", cooldownDone: false }));
-    mount(
-      header(kind === "warmup" ? "Warm-up" : "Cool-down"),
-      h(
-        "div",
-        { class: "runner" },
-        progressDots(list.length, idx),
-        h(
-          "div",
-          { class: "card" },
-          h("p", { class: "muted" }, `${kind === "warmup" ? "Warm-up" : "Cool-down"} ${idx + 1} of ${list.length}`),
-          h("h1", {}, move.name),
-          move.how ? h("p", { style: { fontSize: "1.2rem" } }, move.how) : null,
-          kind === "warmup" && idx === 0 ? h("div", { class: "safety" }, h("strong", {}, "Remember: "), SAFETY_TIPS.join(" ")) : null,
-          countdown(move.seconds, { onDone: () => nextBtn.classList.add("good") }),
-        ),
-        h(
-          "div",
-          { class: "row" },
-          (nextBtn = h("button", { class: "big", onclick: next }, isLast ? (kind === "warmup" ? "On to the workout ▶" : "Finish 🎉") : "Next ▶")),
-        ),
-        h("div", { class: "row" }, h("button", { class: "ghost small", onclick: skipAll }, kind === "warmup" ? "Skip warm-up" : "Skip cool-down")),
-      ),
+  function header(label) {
+    return topbar(
+      h("div", { class: "run-title" }, h("img", { src: "/icon.svg", alt: "" }), label),
+      h("span", { class: "spacer" }),
+      h("button", { class: "stop-btn", onclick: stop }, icon("stop"), "Stop"),
     );
   }
-  let nextBtn;
 
-  function currentItem() {
-    const item = plan.items[state.itemIdx];
-    return { item, ex: exercises[item.exerciseId] };
-  }
-
-  function afterItem(result) {
-    const results = [...state.results, result];
-    const nextIdx = state.itemIdx + 1;
-    if (nextIdx < plan.items.length) go({ results, itemIdx: nextIdx, set: 1, version: "normal", phase: "exercise" });
-    else go({ results, phase: plan.cooldown.length ? "cooldown" : "done", coolIdx: 0 });
-  }
-
-  function renderExercise() {
-    const { item, ex } = currentItem();
-    const firstSet = state.set === 1;
-    const variation = state.version === "easier" ? ex.easier : state.version === "harder" ? ex.harder : null;
-    const setDone = () => {
-      beep(880, 150);
-      if (state.set < item.sets) go({ phase: item.restSeconds > 0 ? "rest" : "exercise", set: item.restSeconds > 0 ? state.set : state.set + 1 });
-      else go({ phase: "rate", pending: { effort: null, goodForm: false } });
+  function stop() {
+    pauseActivity();
+    const results = [...state.results];
+    if (!["warmup", "cooldown"].includes(state.phase)) results.push(exerciseResult(state, item()));
+    const last = results.at(-1);
+    const hasWork = results.some((r) => r.practised || r.completed);
+    const inSet = state.phase === "do" && !last.practised;
+    const save = () => {
+      dialog.close();
+      go({ ...stage("save"), stoppedEarly: true, results });
     };
+    const discardEmpty = () => {
+      dialog.close();
+      leave();
+      localStorage.removeItem(key);
+      location.hash = home;
+    };
+    const dialog = h("dialog", { class: "stop-dialog", "aria-labelledby": "stop-title", onclose: () => dialog.remove() },
+      h("h2", { id: "stop-title" }, "Stop here?"),
+      h("p", {}, "Put your equipment down safely. If anything hurts, tell an adult."),
+      inSet ? h("p", {}, `Did you practise some of ${exercise().name}?`) : null,
+      inSet ? h("button", { class: "primary", onclick: () => { last.practised = true; save(); } }, "Yes, save my practice") : null,
+      h("button", { class: inSet ? "secondary" : "primary", onclick: hasWork ? save : discardEmpty },
+        hasWork ? (inSet ? "Save earlier moves only" : "Save partial practice") : "Stop without saving"),
+      h("button", { class: "secondary", onclick: () => dialog.close() }, "Back to training"),
+    );
+    document.getElementById("app").append(dialog);
+    dialog.showModal();
+  }
 
-    let action;
-    if (item.mode === "reps") {
-      let count = 0;
-      const target = item.reps;
-      const btn = h("button", {
-        class: "tap-counter",
-        "aria-label": "Tap to count a rep",
-        onclick: () => {
-          count++;
-          btn.textContent = String(count);
-          if (count >= target) {
-            btn.classList.add("done");
-            doneBtn.classList.add("good");
-          }
-        },
-      }, "0");
-      const doneBtn = h("button", { class: "big", onclick: setDone }, "Set done ✓");
-      action = h(
-        "div",
-        { class: "counter-box" },
-        h("div", { class: "target" }, `Goal: ${target} reps${ex.perSide ? " each side" : ""}`),
-        btn,
-        h("div", { class: "muted" }, "Tap the circle for every good rep"),
-        doneBtn,
-      );
+  function advance() {
+    const results = [...state.results, exerciseResult(state, item())];
+    const itemIdx = state.itemIdx + 1;
+    if (itemIdx < plan.items.length) {
+      go({ ...stage("learn"), results, itemIdx, set: 1, version: "normal", effort: null, reflection: null });
     } else {
-      const doneBtn = h("button", { class: "big", onclick: setDone }, "Set done ✓");
-      action = h(
-        "div",
-        {},
-        h("div", { class: "target", style: { textAlign: "center" } }, `${item.seconds} seconds${ex.perSide ? " each side" : ""}`),
-        countdown(item.seconds, { onDone: () => doneBtn.classList.add("good") }),
-        h("div", { class: "row" }, doneBtn),
-      );
+      go({ ...(plan.cooldown.length ? stage("cooldown", plan.cooldown[0].seconds) : stage("save")), results, moveIdx: 0 });
     }
+  }
 
-    const versionBtn = (id, label) =>
-      h("button", { class: "secondary", "aria-pressed": String(state.version === id), onclick: () => go({ version: id }) }, label);
+  function clockView(seconds, onDone) {
+    const number = h("div", { class: "digits", role: "timer", "aria-live": "off" });
+    const fill = h("span");
+    let lastSecond;
+    function tick(initial = false) {
+      const left = remaining(state, performance.now());
+      const second = Math.ceil(left / 1000);
+      fill.style.transform = `scaleX(${left / (seconds * 1000)})`;
+      if (second && second === lastSecond) return;
+      number.textContent = clock(second);
+      lastSecond = second;
+      if (state.paused || initial) return;
+      if (second === 0) {
+        beep(990, 280);
+        onDone();
+      } else {
+        if (second <= 3) beep(660, 90);
+        persist();
+      }
+    }
+    tick(true);
+    if (!state.paused) interval = setInterval(tick, 100);
+    return h("div", { class: "clock" }, number, h("div", { class: "clock-track", "aria-hidden": "true" }, fill));
+  }
 
+  function pauseButton() {
+    return h("button", {
+      class: state.paused ? "primary" : "outline",
+      onclick: () => go((state.paused ? resume : pause)(state, performance.now())),
+    }, icon(state.paused ? "play" : "pause"), state.paused ? "Resume" : "Pause");
+  }
+
+  function renderBreak() {
+    const { phase, moveIdx } = state;
+    const warm = phase === "warmup";
+    const rest = phase === "rest";
+    const moves = plan[phase];
+    const move = rest ? null : moves[moveIdx];
+    const next = rest ? `${exercise().name} · Set ${state.set + 1} of ${state.target.sets}`
+      : moves[moveIdx + 1]?.name ?? (warm ? exercise().name : "Your practice summary");
+    const end = (done) => go(warm ? { ...stage("learn"), warmupDone: done } : { ...stage("save"), cooldownDone: done });
+    const proceed = () => {
+      if (rest) return go(nextStep(state));
+      if (moveIdx + 1 === moves.length) return end(true);
+      go({ ...stage(phase, moves[moveIdx + 1].seconds), moveIdx: moveIdx + 1 });
+    };
+    const name = warm ? "Warm-up" : "Cool-down";
+    const tip = rest ? (item().exerciseId === "bike-intervals" && item().note) || "Take a breath and have a sip of water." : move.how;
     mount(
-      header(plan.name),
-      h(
-        "div",
-        { class: "runner" },
-        progressDots(plan.items.length, state.itemIdx),
-        h(
-          "div",
-          { class: "card" },
-          h(
-            "div",
-            { class: "ex-head" },
-            h("div", {}, h("h1", {}, ex.name), h("div", { class: "muted" }, ex.summary)),
-            h("span", { class: "pill" }, `Set ${state.set} of ${item.sets}`),
-          ),
-          item.optional
-            ? h("div", { class: "safety", style: { marginTop: "12px" } }, h("strong", {}, "⭐ Bonus skill. "), item.note || "Only if an adult says it's OK.")
-            : item.note
-              ? h("p", { class: "notice", style: { marginTop: "12px" } }, item.note)
-              : null,
-          ex.adultWatch ? h("div", { class: "adult", style: { marginTop: "12px" } }, "👀 Get an adult to watch this one, especially the first few times.") : null,
-          ex.safety ? h("p", { class: "safety", style: { marginTop: "12px" } }, ex.safety) : null,
-          h("div", { class: "figure-box", html: illustration(ex.illustration, { title: ex.name }) }),
-          h("h3", {}, "Remember"),
-          h("ul", { class: "cues" }, ex.cues.map((c) => h("li", {}, c))),
-        ),
-        h(
-          "div",
-          { class: "grid two" },
-          h("details", { open: firstSet }, h("summary", {}, "📋 How to do it"), h("ol", {}, ex.steps.map((s) => h("li", {}, s)))),
-          ex.mistakes.length ? h("details", {}, h("summary", {}, "🚫 Watch out for"), h("ul", { class: "mistakes" }, ex.mistakes.map((m) => h("li", {}, m)))) : null,
-        ),
-        h(
-          "div",
-          { class: "card" },
-          h("h3", {}, "Pick your version"),
-          h("div", { class: "versions" }, versionBtn("easier", "🐢 Easier"), versionBtn("normal", "👍 Normal"), versionBtn("harder", "🚀 Harder")),
-          variation ? h("p", { class: "notice", style: { marginTop: "10px" } }, h("strong", {}, `${variation.name}: `), variation.how) : null,
-        ),
-        h("div", { class: "card" }, action),
-        h(
-          "div",
-          { class: "row" },
-          h("button", {
-            class: "ghost small",
-            onclick: () => {
-              if (confirm(`Skip ${ex.name}?`)) afterItem({ exerciseId: ex.id, completed: false, goodForm: false, effort: null });
-            },
-          }, item.optional ? "Skip bonus skill" : "Skip this exercise"),
-        ),
+      header(rest ? "Between sets" : `${name} · ${moveIdx + 1} of ${moves.length}`),
+      h("section", { class: "quiet-stage" },
+        h("h1", {}, rest ? "Rest time" : move.name),
+        clockView(rest ? state.target.restSeconds : move.seconds, proceed),
+        h("p", { class: "reminder" }, tip),
+        h("p", { class: "up-next" }, h("strong", {}, "Next"), next),
+        pauseButton(),
+        h("button", { class: "quiet compact", onclick: rest ? proceed : () => end(false) }, rest ? "End rest" : `Skip ${name.toLowerCase()}`),
       ),
     );
   }
 
-  function renderRest() {
-    const { item, ex } = currentItem();
-    const next = () => go({ phase: "exercise", set: state.set + 1 });
+  function moveHeader(phase) {
+    return header(`${phase} · Move ${state.itemIdx + 1} of ${plan.items.length}`);
+  }
+
+  function renderLearn() {
+    const ex = exercise();
+    const current = item();
+    const variant = state.version === "normal" ? null : ex[state.version];
+    const target = targetFor(current, ex, state.version);
+    const hint = guide(ex, current, state.version, target);
+    const choose = (version) => {
+      go({ version });
+      document.querySelector(".versions [aria-pressed=true]").focus({ preventScroll: true });
+    };
+    demo = demoView(ex, kid, state.version, null, playback, { controls: true });
+    const start = h("button", { class: "primary", onclick: () => { beep(760, 90); go(startSet(target, state.set)); } },
+      icon("play"), `Start set ${state.set}`);
+    const skip = h("button", { class: current.optional ? "secondary" : "quiet compact", onclick: advance },
+      current.optional ? "Skip bonus" : "Skip this move");
     mount(
-      header(plan.name),
-      h(
-        "div",
-        { class: "runner" },
-        h(
-          "div",
-          { class: "card", style: { textAlign: "center" } },
-          h("h1", {}, "Rest time 💧"),
-          h("p", {}, `Shake it out and have a sip of water. Next: ${ex.name}, set ${state.set + 1} of ${item.sets}.`),
-          countdown(item.restSeconds, { rest: true, autoStart: true, onDone: next }),
-          h("h3", {}, "Next set, remember:"),
-          h("ul", { class: "cues" }, ex.cues.map((c) => h("li", {}, c))),
+      moveHeader("Learn"),
+      h("section", { class: "learn coach" },
+        h("h1", {}, ex.name),
+        supervision(ex, current, state.version),
+        current.optional ? h("p", { class: "bonus" }, h("strong", {}, "Optional. "), current.note, " Skipping earns just as much.") : null,
+        demo.element,
+        h("div", { class: "versions", role: "group", "aria-label": "Choose your version" },
+          VERSIONS.map(([id, label]) => h("button", { "aria-pressed": String(state.version === id), onclick: () => choose(id) }, label))),
+        variant ? h("p", { class: "variation" }, variant.name !== ex.name ? h("strong", {}, `${variant.name}. `) : null, variant.how) : null,
+        h("div", { class: "learn-target" }, h("strong", {}, targetText(target)),
+          h("span", {}, target.sets === 1 ? "1 set" : `${target.sets} sets`)),
+        hint ? h("p", { class: "target-note" }, hint) : null,
+        h("div", { class: current.optional ? "actions" : "start-actions" }, current.optional ? [skip, start] : [start, skip]),
+        h("details", {}, h("summary", {}, variant ? "About the normal version" : "How to do it"),
+          h("p", {}, ex.summary), h("ol", {}, ex.steps.map((s) => h("li", {}, s))),
+          h("h3", {}, "Remember"), h("ul", {}, ex.cues.map((c) => h("li", {}, c))),
+          ex.mistakes.length ? [h("h3", {}, "Watch out for"), h("ul", {}, ex.mistakes.map((m) => h("li", {}, m)))] : null),
+      ),
+    );
+  }
+
+  function renderSet() {
+    const ex = exercise();
+    const { target, side, set, version, paused } = state;
+    const switching = state.phase === "switch";
+    const reps = target.mode === "reps";
+    const hint = guide(ex, item(), version, target);
+    const limb = ex.id === "suitcase-carry" ? "hand" : ex.id === "single-leg-balance" ? "foot" : "side";
+    const sideLabel = switching ? `Right ${limb} next` : side ? `${side === "left" ? "Left" : "Right"} ${limb}` : null;
+    const next = () => go(nextStep(state));
+    demo = demoView(ex, kid, version, switching ? "right" : side, playback, { paused: switching || paused });
+    mount(
+      moveHeader(paused ? "Paused" : "Do"),
+      h("section", { class: "doing coach" },
+        h("div", { class: "set-heading" }, h("h1", {}, switching ? "Switch sides" : ex.name),
+          h("span", {}, `Set ${set} of ${target.sets}`)),
+        supervision(ex, item(), version),
+        demo.element,
+        h("div", { class: "set-target" },
+          sideLabel ? h("strong", { class: "side", role: "status" }, switching ? icon("swap") : null, sideLabel) : null,
+          reps ? h("div", { class: "rep-target" }, targetText(target)) : [
+            clockView(switching ? 5 : target.seconds, next),
+            h("span", { class: "time-target" }, switching ? ex.name : targetText(target)),
+          ],
+          version !== "normal" && ex[version].name !== ex.name ? h("div", { class: "chosen-version" }, ex[version].name) : null,
+          hint && !switching ? h("p", { class: "target-note" }, hint) : null,
         ),
-        h("div", { class: "row" }, h("button", { class: "big", onclick: next }, "I'm ready ▶")),
+        h("div", { class: "actions" }, pauseButton(),
+          reps && !paused ? h("button", { class: "primary", onclick: next }, icon("check"), "Set done") : null),
+        h("p", { class: "set-safety" }, reps ? "Put your kit down safely before tapping." : "Stop if it hurts. Tell an adult."),
       ),
     );
   }
 
   function renderRate() {
-    const { ex } = currentItem();
-    const pending = state.pending || { effort: null, goodForm: false };
-    const set = (patch) => {
-      state.pending = { ...pending, ...patch };
-      save();
-      renderRate();
-    };
+    const ex = exercise();
+    const review = h("div");
+    function replay() {
+      demo?.destroy();
+      demo = null;
+      review.replaceChildren();
+      if (state.reflection === "again") {
+        demo = demoView(ex, kid, state.version, null, playback, { controls: true });
+        const alert = supervision(ex, item(), state.version);
+        if (alert) review.append(alert);
+        review.append(demo.element);
+      }
+    }
+    function choices(key, heading, options) {
+      const buttons = h("div", { class: "choices", role: "group", "aria-label": heading });
+      for (const [id, label, face] of options) {
+        const select = () => {
+          state[key] = id;
+          persist();
+          for (const other of buttons.children) other.setAttribute("aria-pressed", String(other === button));
+          if (key === "reflection") replay();
+        };
+        const button = h("button", { "aria-pressed": String(state[key] === id), onclick: select },
+          face ? h("span", { "aria-hidden": "true" }, face) : null, label);
+        buttons.append(button);
+      }
+      return buttons;
+    }
+    replay();
     mount(
-      header(plan.name),
-      h(
-        "div",
-        { class: "runner" },
-        h(
-          "div",
-          { class: "card" },
-          h("h1", {}, `How did ${ex.name} feel?`),
-          h(
-            "div",
-            { class: "effort" },
-            EFFORTS.map((e) =>
-              h("button", { "aria-pressed": String(pending.effort === e.id), onclick: () => set({ effort: e.id }) }, h("span", { class: "e", "aria-hidden": "true" }, e.emoji), e.label),
-            ),
-          ),
-        ),
-        h(
-          "div",
-          { class: "card" },
-          h("h2", {}, "Form check"),
-          h("p", {}, "Did you remember all of these?"),
-          h("ul", { class: "cues" }, ex.cues.map((c) => h("li", {}, c))),
-          h(
-            "button",
-            { class: "form-tick", style: { marginTop: "12px" }, "aria-pressed": String(pending.goodForm), onclick: () => set({ goodForm: !pending.goodForm }) },
-            pending.goodForm ? "✅ I used good form!" : "⬜ Tick if you used good form",
-          ),
-          h("p", { class: "muted tiny", style: { marginTop: "8px" } }, "Be honest — it's fine if it wasn't perfect yet. That's how we get better!"),
-        ),
-        h(
-          "div",
-          { class: "row" },
-          h("button", {
-            class: "big good",
-            onclick: () => afterItem({ exerciseId: ex.id, completed: true, goodForm: pending.goodForm, effort: pending.effort }),
-          }, state.itemIdx + 1 < plan.items.length ? "Next exercise ▶" : plan.cooldown.length ? "Cool-down ▶" : "Finish 🎉"),
-        ),
+      moveHeader("Check in"),
+      h("section", { class: "coach reflection" },
+        h("h1", {}, ex.name),
+        h("p", { class: "muted" }, "Put your kit down safely, then check in."),
+        h("h2", {}, "How did it feel?"),
+        choices("effort", "Effort", EFFORTS),
+        h("h2", {}, "How did this cue go?"),
+        h("p", { class: "cue" }, icon("flag"), coachingCue(ex, state.version)),
+        choices("reflection", "Reflection", REFLECTIONS),
+        h("p", { class: "muted" }, "Every answer counts the same."),
+        review,
+        h("button", { class: "primary", onclick: advance },
+          state.itemIdx + 1 < plan.items.length ? "Next move" : plan.cooldown.length ? "Cool-down" : "Finish", icon("next")),
       ),
     );
   }
 
   async function finish() {
-    mount(header(plan.name), h("div", { class: "card summary" }, h("h1", {}, "Saving your workout…")));
-    let result;
-    try {
-      result = await api(`/api/kids/${kidId}/sessions`, {
-        method: "POST",
-        body: { planId, warmupDone: state.warmupDone, cooldownDone: state.cooldownDone, results: state.results },
-      });
-    } catch (err) {
-      mount(
-        header(plan.name),
-        h("div", { class: "card summary" }, h("h1", {}, "Couldn't save 😬"), h("p", { class: "error" }, err.message), h("button", { class: "big", onclick: finish }, "Try again")),
-      );
+    const back = h("a", { class: "btn primary", href: home }, "Back to clubhouse", icon("next"));
+    if (!state.results.some((r) => r.completed || r.practised)) {
+      localStorage.removeItem(key);
+      mount(topbar(brand()), h("section", { class: "coach receipt" },
+        h("h1", {}, "No moves practised yet"), h("p", {}, "You can come back when you're ready."), back));
       return;
     }
-    sessionStorage.removeItem(key);
-    beep(660, 120);
-    setTimeout(() => beep(990, 250), 140);
-    const goodForm = state.results.filter((r) => r.completed && r.goodForm).length;
-    const done = state.results.filter((r) => r.completed).length;
-    mount(
-      topbar(h("div", { class: "title" }, `${kid.avatar} ${kid.name}`)),
-      h(
-        "div",
-        { class: "runner summary" },
-        h(
-          "div",
-          { class: "card" },
-          h("h1", {}, "Workout complete! 🎉"),
-          h("div", { class: "xp" }, `+${result.xpEarned} XP`),
-          result.levelUp ? h("div", { class: "levelup" }, `⬆️ Level up! You're now Level ${result.level.level}: ${result.level.name}`) : null,
-          h("p", {}, `Level ${result.level.level} · ${result.level.name}`),
-          xpBar(result.level),
-          h("p", { class: "muted" }, `${result.totalXp} XP total · ${levelText(result.level)}`),
-          h("ul", { class: "breakdown" }, result.breakdown.map((b) => h("li", {}, h("span", {}, b.label), h("strong", {}, `+${b.xp}`)))),
-        ),
-        h(
-          "div",
-          { class: "card" },
-          h("h2", {}, "This week"),
-          h("p", { style: { fontSize: "1.3rem" } }, `${result.streak.thisWeek} of ${result.streak.goal} workouts ${result.streak.thisWeek >= result.streak.goal ? "✅ Goal reached!" : ""}`),
-          h(
-            "p",
-            {},
-            result.streak.current > 0
-              ? `🔥 ${result.streak.current} week streak`
-              : `🔥 Do ${result.streak.goal} workouts a week to start a streak`,
-            ` · ⭐ good form on ${goodForm} of ${done} exercises`,
-          ),
-        ),
-        result.newBadges.length
-          ? h(
-              "div",
-              { class: "card" },
-              h("h2", {}, result.newBadges.length > 1 ? "New badges!" : "New badge!"),
-              h(
-                "div",
-                { class: "badges" },
-                result.newBadges.map((b) => h("div", { class: "badge new" }, h("span", { class: "icon", "aria-hidden": "true" }, b.emoji), h("span", { class: "bname" }, b.name), h("div", { class: "tiny muted" }, b.description))),
-              ),
-            )
-          : null,
-        h("p", {}, "💧 Have a drink of water. Great job!"),
-        h("div", { class: "row" }, h("a", { class: "btn big", href: `#/kid/${kidId}` }, "Back to my page")),
-      ),
-    );
+    mount(topbar(brand()), h("section", { class: "coach receipt" }, h("h1", {}, "Saving your practice…")));
+    let result;
+    try {
+      result = await api(`/api/kids/${kidId}/sessions`, { method: "POST", body: submission(state) });
+      if (!Number.isInteger(result.sessionId)) throw new Error("No save confirmation received.");
+    } catch (err) {
+      if (location.hash !== route) return;
+      mount(topbar(brand()), h("section", { class: "coach receipt" },
+        h("h1", {}, "Couldn't confirm your save"),
+        h("p", {}, "Your practice is still on this device. Check the connection and try again."),
+        h("p", { class: "error", role: "alert" }, err.message),
+        h("button", { class: "primary", onclick: finish }, icon("replay"), "Try again"),
+        h("a", { class: "bar-link", href: home }, "Retry later in the clubhouse")));
+      return;
+    }
+    if (savedWorkout(kidId, planId)?.attemptId === state.attemptId) localStorage.removeItem(key);
+    if (location.hash === route) renderFinish(result, back);
   }
-
-  render();
 }

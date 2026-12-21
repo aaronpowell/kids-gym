@@ -39,13 +39,6 @@
 .tracker .felt { font-size: 10pt; letter-spacing: 1px; }
 .tracker .box { display: inline-block; width: 6mm; height: 6mm; border: 1.4px solid #000; border-radius: 1mm; }
 
-/* Illustrations in monochrome on sheets */
-.sheet .illustration .fig, .sheet .illustration .fig-head { stroke: #000; }
-.sheet .illustration .fig-far { stroke: #8a8a8a; }
-.sheet .illustration .prop-band, .sheet .illustration .prop-guide, .sheet .illustration .prop-arrowhead { stroke: #000; stroke-dasharray: 5 3; }
-.sheet .illustration .prop-fill, .sheet .illustration .prop rect { fill: #eee; stroke: #333; }
-.sheet .illustration .prop-ground { stroke: #999; }
-
 @page { size: A4 portrait; margin: 10mm; }
 
 @media print {

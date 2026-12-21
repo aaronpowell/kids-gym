@@ -1,17 +1,24 @@
-// Pure gamification logic. XP only ever comes from showing up, finishing
-// exercises, reflecting on effort and practising good form — never from load.
+// Reward practice and honest check-ins, never speed, load or difficulty.
 
 export type Effort = "easy" | "just-right" | "hard";
+export type Reflection = "got-it" | "practising" | "again";
+export type ExerciseVersion = "normal" | "easier" | "harder";
 
 export interface ExerciseResult {
   exerciseId: string;
   completed: boolean;
-  goodForm: boolean;
+  setsDone?: number;
+  practised?: boolean;
+  version?: ExerciseVersion;
+  goodForm?: boolean;
+  reflection?: Reflection | null;
   effort: Effort | null;
 }
 
 export interface WorkoutInput {
   planId: string;
+  attemptId?: string;
+  stoppedEarly?: boolean;
   warmupDone: boolean;
   cooldownDone: boolean;
   results: ExerciseResult[];
@@ -32,22 +39,51 @@ export const XP_RULES = {
   allExercisesBonus: 10,
 } as const;
 
-export function calculateXp(input: WorkoutInput): { total: number; breakdown: XpBreakdown[] } {
+/** Score the required plan positions, including skipped and unvisited ones. */
+export function calculateXp(input: WorkoutInput) {
   const completed = input.results.filter((r) => r.completed);
-  const goodForm = completed.filter((r) => r.goodForm).length;
-  const rated = completed.filter((r) => r.effort !== null).length;
-  const breakdown: XpBreakdown[] = [{ label: "Workout finished", xp: XP_RULES.finishWorkout }];
-  if (input.warmupDone) breakdown.push({ label: "Warm-up", xp: XP_RULES.warmup });
+  const practised = input.results.some((r) => r.practised || r.completed || (r.setsDone ?? 0) > 0);
+  const finished = !input.stoppedEarly && completed.length > 0 && completed.length === input.results.length;
+  const reflections = completed.filter((r) => r.reflection || r.goodForm).length;
+  const rated = completed.filter((r) => r.effort != null).length;
+  const breakdown: XpBreakdown[] = [];
+  if (finished) breakdown.push({ label: "Workout finished", xp: XP_RULES.finishWorkout });
+  if (practised && input.warmupDone) breakdown.push({ label: "Warm-up", xp: XP_RULES.warmup });
   if (completed.length > 0) {
     breakdown.push({ label: `${completed.length} ${completed.length === 1 ? "exercise" : "exercises"} done`, xp: completed.length * XP_RULES.perExercise });
   }
-  if (goodForm > 0) breakdown.push({ label: `${goodForm} × good form`, xp: goodForm * XP_RULES.perGoodForm });
+  if (reflections > 0) breakdown.push({ label: `${reflections} × form check-in`, xp: reflections * XP_RULES.perGoodForm });
   if (rated > 0) breakdown.push({ label: `${rated} × effort check`, xp: rated * XP_RULES.perEffortRating });
-  if (input.results.length > 0 && completed.length === input.results.length) {
-    breakdown.push({ label: "Every exercise bonus", xp: XP_RULES.allExercisesBonus });
-  }
-  if (input.cooldownDone) breakdown.push({ label: "Cool-down", xp: XP_RULES.cooldown });
-  return { total: breakdown.reduce((sum, b) => sum + b.xp, 0), breakdown };
+  if (finished) breakdown.push({ label: "Every main exercise bonus", xp: XP_RULES.allExercisesBonus });
+  if (practised && input.cooldownDone) breakdown.push({ label: "Cool-down", xp: XP_RULES.cooldown });
+  return {
+    total: breakdown.reduce((sum, b) => sum + b.xp, 0),
+    breakdown,
+    practised,
+    finished,
+    completed,
+    reflections,
+    rated,
+  };
+}
+
+export const PATCHES = {
+  "quiet-feet": { name: "Quiet Feet", description: "Practised placing your feet with care." },
+  "strong-line": { name: "Strong Line", description: "Practised keeping your middle steady." },
+  "smooth-strokes": { name: "Smooth Strokes", description: "Practised the rhythm of a rowing stroke." },
+  "pedal-circles": { name: "Pedal Circles", description: "Practised turning the pedals smoothly." },
+  "steady-balance": { name: "Steady Balance", description: "Practised staying balanced as you move." },
+  "smooth-control": { name: "Smooth Control", description: "Practised moving with control." },
+};
+export type PatchId = keyof typeof PATCHES;
+
+export function patchFor(exerciseId: string): PatchId {
+  if (["bodyweight-squat", "db-goblet-squat", "kb-goblet-squat", "step-up"].includes(exerciseId)) return "quiet-feet";
+  if (["handle-push-up", "push-up-hold", "glute-bridge", "plank", "side-plank", "dead-bug", "bird-dog"].includes(exerciseId)) return "strong-line";
+  if (["row-technique", "row-intervals", "row-sprint"].includes(exerciseId)) return "smooth-strokes";
+  if (["bike-easy", "bike-intervals"].includes(exerciseId)) return "pedal-circles";
+  if (["single-leg-balance", "farmers-walk", "suitcase-carry", "kb-deadlift", "kb-halo", "kb-swing"].includes(exerciseId)) return "steady-balance";
+  return "smooth-control";
 }
 
 export interface Level {
@@ -126,12 +162,12 @@ export interface StreakInfo {
 }
 
 /**
- * Weekly streaks: a week "counts" once it has `goal` workouts. The current week
+ * Weekly streaks: a week counts once it has `goal` distinct practice days. The current week
  * never breaks a streak while it is still in progress.
  */
 export function calculateStreak(sessionDates: string[], today: string, goal: number): StreakInfo {
   const counts = new Map<string, number>();
-  for (const date of sessionDates) {
+  for (const date of new Set(sessionDates)) {
     const week = weekStart(date);
     counts.set(week, (counts.get(week) ?? 0) + 1);
   }
@@ -163,6 +199,7 @@ export function calculateStreak(sessionDates: string[], today: string, goal: num
 export interface SessionSummary {
   planId: string;
   localDate: string;
+  finished: boolean;
   exercisesTotal: number;
   exercisesCompleted: number;
   goodFormCount: number;
@@ -184,21 +221,23 @@ export interface BadgeStats {
 
 export function buildBadgeStats(sessions: SessionSummary[], bestStreak: number): BadgeStats {
   const planCounts: Record<string, number> = {};
+  let totalWorkouts = 0;
   let totalGoodForm = 0;
   let perfectFormWorkouts = 0;
   let fullWorkouts = 0;
   let ratedWorkouts = 0;
   for (const s of sessions) {
-    planCounts[s.planId] = (planCounts[s.planId] ?? 0) + 1;
+    // Keep the v0.1 aggregate keys, now counting every honest reflection.
     totalGoodForm += s.goodFormCount;
-    if (s.exercisesCompleted > 0 && s.goodFormCount === s.exercisesCompleted) perfectFormWorkouts++;
-    if (s.warmupDone && s.cooldownDone && s.exercisesTotal > 0 && s.exercisesCompleted === s.exercisesTotal) {
-      fullWorkouts++;
-    }
-    if (s.exercisesCompleted > 0 && s.ratedCount === s.exercisesCompleted) ratedWorkouts++;
+    if (!s.finished || !s.exercisesCompleted) continue;
+    totalWorkouts++;
+    planCounts[s.planId] = Object.hasOwn(planCounts, s.planId) ? planCounts[s.planId] + 1 : 1;
+    if (s.goodFormCount === s.exercisesCompleted) perfectFormWorkouts++;
+    if (s.warmupDone && s.cooldownDone && s.exercisesCompleted === s.exercisesTotal) fullWorkouts++;
+    if (s.ratedCount === s.exercisesCompleted) ratedWorkouts++;
   }
   return {
-    totalWorkouts: sessions.length,
+    totalWorkouts,
     distinctPlans: Object.keys(planCounts).length,
     planCounts,
     totalGoodForm,
@@ -214,14 +253,15 @@ export interface Badge {
   name: string;
   emoji: string;
   description: string;
+  onPractice?: boolean;
   earned: (stats: BadgeStats) => boolean;
 }
 
 export const BADGES: Badge[] = [
   { id: "first-steps", name: "First Steps", emoji: "👟", description: "Finish your first workout", earned: (s) => s.totalWorkouts >= 1 },
-  { id: "form-focus", name: "Form Focus", emoji: "⭐", description: "Good form on every exercise in a workout", earned: (s) => s.perfectFormWorkouts >= 1 },
-  { id: "full-house", name: "Full House", emoji: "🏠", description: "Warm-up, every exercise and cool-down in one go", earned: (s) => s.fullWorkouts >= 1 },
-  { id: "honest-coach", name: "Honest Coach", emoji: "🗣️", description: "Rate your effort on every exercise in 5 workouts", earned: (s) => s.ratedWorkouts >= 5 },
+  { id: "form-focus", name: "Form Focus", emoji: "⭐", description: "Share an honest form check-in for every main exercise in a finished workout", earned: (s) => s.perfectFormWorkouts >= 1 },
+  { id: "full-house", name: "Full House", emoji: "🏠", description: "Warm-up, every main exercise and cool-down in one go", earned: (s) => s.fullWorkouts >= 1 },
+  { id: "honest-coach", name: "Honest Coach", emoji: "🗣️", description: "Rate your effort on every main exercise in 5 workouts", earned: (s) => s.ratedWorkouts >= 5 },
   { id: "high-five", name: "High Five", emoji: "🖐️", description: "Finish 5 workouts", earned: (s) => s.totalWorkouts >= 5 },
   { id: "perfect-ten", name: "Perfect Ten", emoji: "🔟", description: "Finish 10 workouts", earned: (s) => s.totalWorkouts >= 10 },
   { id: "silver-sneakers", name: "Super Sneakers", emoji: "🏅", description: "Finish 25 workouts", earned: (s) => s.totalWorkouts >= 25 },
@@ -229,13 +269,13 @@ export const BADGES: Badge[] = [
   { id: "row-pro", name: "Row Pro", emoji: "🚣", description: "Do Row & Core 3 times", earned: (s) => (s.planCounts["row-and-core"] ?? 0) >= 3 },
   { id: "pedal-power", name: "Pedal Power", emoji: "🚲", description: "Do Bike & Balance 3 times", earned: (s) => (s.planCounts["bike-and-balance"] ?? 0) >= 3 },
   { id: "bell-ringer", name: "Bell Ringer", emoji: "🔔", description: "Do Kettlebell Skills 3 times", earned: (s) => (s.planCounts["kettlebell-skills"] ?? 0) >= 3 },
-  { id: "form-hero", name: "Form Hero", emoji: "🦸", description: "Tick good form 50 times", earned: (s) => s.totalGoodForm >= 50 },
-  { id: "on-a-roll", name: "On a Roll", emoji: "🔥", description: "Hit your weekly goal 2 weeks in a row", earned: (s) => s.bestStreak >= 2 },
-  { id: "month-of-moves", name: "Month of Moves", emoji: "📅", description: "Hit your weekly goal 4 weeks in a row", earned: (s) => s.bestStreak >= 4 },
+  { id: "form-hero", name: "Form Hero", emoji: "🦸", description: "Share 50 honest form check-ins", onPractice: true, earned: (s) => s.totalGoodForm >= 50 },
+  { id: "on-a-roll", name: "On a Roll", emoji: "🔥", description: "Hit your weekly goal 2 weeks in a row", onPractice: true, earned: (s) => s.bestStreak >= 2 },
+  { id: "month-of-moves", name: "Month of Moves", emoji: "📅", description: "Hit your weekly goal 4 weeks in a row", onPractice: true, earned: (s) => s.bestStreak >= 4 },
 ];
 
-export function earnedBadgeIds(stats: BadgeStats): string[] {
-  return BADGES.filter((b) => b.earned(stats)).map((b) => b.id);
+export function earnedBadgeIds(stats: BadgeStats, finished = true): string[] {
+  return BADGES.filter((b) => (finished || b.onPractice) && b.earned(stats)).map((b) => b.id);
 }
 
 export function publicBadge(b: Badge) {
