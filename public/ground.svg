@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 422" fill="none">
+  <defs>
+    <g id="stand">
+      <path d="M0 0h162l76 42H0z" fill="#173866"/>
+      <path d="M0 6h160l22 13H0z" fill="#24508b"/>
+      <path d="M0 23h192l24 13H0z" fill="#214574"/>
+      <path d="M0 0h162l76 42" stroke="#3661a0" stroke-width="4"/>
+      <path d="M24 7v11M47 7v11M78 7v11M91 7v11m25 5v12M73 23v12M36 23v12M177 23v12" stroke="#5277a9" stroke-width="3"/>
+    </g>
+    <g id="light" transform="rotate(-8)">
+      <path d="m0 0-9 145M0 0l9 145M-6 78l12 20-14 22 16 22" stroke="#275691" stroke-width="5"/>
+      <rect x="-40" y="-27" width="80" height="49" rx="6" fill="#2f5795"/>
+      <path d="M-26-12h52m-52 19h52" stroke="#c4daff" stroke-width="11" stroke-linecap="round" stroke-dasharray="1 16"/>
+    </g>
+    <g id="flag">
+      <path stroke="#6c97cc" stroke-width="3" d="M0 0v68"/>
+      <path fill="#ffda54" d="M1 1q9-5 21 0t23-1L22 17q-8-4-21 0Z"/>
+    </g>
+    <g id="cone">
+      <path d="M-20 0h40l-7-7L4-42h-8L-13-7z" fill="#ffbd44"/>
+      <path d="M-9-22H9l2 9h-22Z" fill="#fff4c9"/>
+      <path d="M-18-3h36" stroke="#e38927" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="#102d58" d="m0 40 96 44 69-34 181 95 61-27 86 34 93-24 93 38 211-71 50 11 93-60 108 40 118-63 101 18v250H0Z"/>
+  <path fill="#163868" d="m0 79 188 55 75-43 128 77 161 14 136-36 123 31 117-26 101-43 67 14 149-74 115 26v209H0Z"/>
+  <path d="M0 204q680-37 1360 0" stroke="#244b80" stroke-width="33"/>
+  <use href="#light" x="102" y="51"/>
+  <use href="#light" x="1220" y="69"/>
+  <use href="#stand" x="0" y="167"/>
+  <use href="#stand" transform="translate(1360 167) scale(-1 1)"/>
+  <path fill="#154d76" d="M0 211q680-25 1360 0v211H0z"/>
+  <path d="M0 237q680-39 1360 0M449 208l-90 55m634-54 200 106" stroke="#26749b" stroke-width="3"/>
+  <ellipse cx="675" cy="235" rx="92" ry="11" stroke="#26749b" stroke-width="3"/>
+  <use href="#flag" x="390" y="157"/>
+  <use href="#flag" x="1080" y="152"/>
+  <path fill="#194491" d="M0 221q471 93 1360 43v158H0Z"/>
+  <g stroke="#3864b7" stroke-width="3">
+    <path d="M0 228q500 92 1360 45M0 248q500 100 1360 50M0 276q520 117 1360 54M0 314q480 140 1360 58M0 360q472 140 1360 62"/>
+    <path d="m313 274-95 131m548-123-15 140m358-148 60 148"/>
+  </g>
+  <path d="M0 219q490 95 1360 43" stroke="#75b8d2" stroke-width="5"/>
+  <use href="#cone" transform="translate(253 273) scale(.8)"/>
+  <use href="#cone" transform="translate(1048 307) scale(1.1)"/>
+  <use href="#cone" transform="translate(921 297) scale(.74)"/>
+  <path d="m454 336 43 14-49 9m67-20 43 14-49 9" stroke="#8fb5f6" stroke-width="9"/>
+</svg>

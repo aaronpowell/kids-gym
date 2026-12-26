@@ -6,7 +6,7 @@ import { timingSafeEqual } from "node:crypto";
 import { loadConfig, type Config } from "./config.ts";
 import { ValidationError } from "./content.ts";
 import { BADGES, LEVELS, XP_RULES, publicBadge } from "./game.ts";
-import { NotFoundError, Store, loadSeedContent } from "./store.ts";
+import { AttemptConflictError, NotFoundError, Store, loadSeedContent } from "./store.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const PUBLIC_DIR = path.join(ROOT, "public");
@@ -21,6 +21,7 @@ const MIME: Record<string, string> = {
   ".ico": "image/x-icon",
   ".json": "application/json; charset=utf-8",
   ".webmanifest": "application/manifest+json",
+  ".woff2": "font/woff2",
 };
 
 class HttpError extends Error {
@@ -101,10 +102,24 @@ export function createApp(store: Store, config: Pick<Config, "parentPin" | "pare
   }));
 
   route("GET", "/api/kids", () => store.listKids().map((kid) => ({ ...kid, progress: summary(kid.id) })));
+  route("PUT", "/api/kids/(\\d+)/appearance", ({ params, body }) => store.setAppearance(idParam(params[0]), body));
+  route("PUT", "/api/kids/(\\d+)/kit", ({ params, body }) => {
+    if (!body || typeof body !== "object" || !("kit" in body) || Object.keys(body).length !== 1) {
+      throw new ValidationError("Only kit can be changed here");
+    }
+    return store.setKit(idParam(params[0]), body.kit);
+  });
   route("GET", "/api/kids/(\\d+)/progress", ({ params }) => store.getProgress(idParam(params[0])));
   route("POST", "/api/kids/(\\d+)/sessions", ({ params, body }) => store.recordSession(idParam(params[0]), body));
 
-  route("GET", "/api/plans", () => store.listPlans().map((p) => ({ ...p, isStarter: store.isSeed("plan", p.id) })));
+  route("GET", "/api/plans", () => {
+    const supervised = new Set(store.listExercises().filter((e) => e.adultWatch).map((e) => e.id));
+    return store.listPlans().map((p) => ({
+      ...p,
+      isStarter: store.isSeed("plan", p.id),
+      adultWatch: p.items.some((item) => item.optional || supervised.has(item.exerciseId)),
+    }));
+  });
   route("GET", "/api/plans/([a-z0-9-]+)", ({ params }) => store.getPlanWithExercises(params[0]));
   route("GET", "/api/exercises", () => store.listExercises().map((e) => ({ ...e, isStarter: store.isSeed("exercise", e.id) })));
 
@@ -180,6 +195,7 @@ export function createApp(store: Store, config: Pick<Config, "parentPin" | "pare
       if (err instanceof HttpError) return send(res, err.status, { error: err.message });
       if (err instanceof ValidationError) return send(res, 400, { error: err.message });
       if (err instanceof NotFoundError) return send(res, 404, { error: err.message });
+      if (err instanceof AttemptConflictError) return send(res, 409, { error: err.message });
       console.error(err);
       send(res, 500, { error: "Something went wrong" });
     }

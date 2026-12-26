@@ -3,7 +3,7 @@
   "short_name": "Kids Gym",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f6fb",
-  "theme_color": "#2563eb",
+  "background_color": "#0c2044",
+  "theme_color": "#0c2044",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

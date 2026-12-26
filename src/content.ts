@@ -3,6 +3,9 @@ export type ExerciseMode = "reps" | "time";
 export interface Variation {
   name: string;
   how: string;
+  seconds?: number;
+  reps?: number;
+  perSide?: boolean;
 }
 
 export interface Exercise {
@@ -98,7 +101,14 @@ export function validateId(value: unknown, field = "id"): string {
 
 function variation(value: unknown, field: string): Variation {
   const v = obj(value, field);
-  return { name: str(v.name, `${field}.name`, { max: 80 }), how: str(v.how, `${field}.how`) };
+  const result: Variation = { name: str(v.name, `${field}.name`, { max: 80 }), how: str(v.how, `${field}.how`) };
+  if (v.seconds !== undefined) result.seconds = int(v.seconds, `${field}.seconds`, 5, 600);
+  if (v.reps !== undefined) result.reps = int(v.reps, `${field}.reps`, 1, 30);
+  if (v.perSide !== undefined) {
+    if (typeof v.perSide !== "boolean") throw new ValidationError(`${field}.perSide must be true or false`);
+    result.perSide = v.perSide;
+  }
+  return result;
 }
 
 export function validateExercise(input: unknown): Exercise {

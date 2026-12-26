@@ -53,7 +53,7 @@ function planSheet(plan, exercises, sessionsPerWeek) {
         return h(
           "section",
           { class: "sheet-ex" },
-          h("div", { class: "sheet-fig", html: illustration(ex.illustration, { title: ex.name }) }),
+          h("div", { class: "sheet-fig", html: illustration(ex.illustration, { title: ex.name, exerciseId: ex.id, mono: true }) }),
           h(
             "div",
             {},
@@ -76,14 +76,14 @@ function planSheet(plan, exercises, sessionsPerWeek) {
         h("div", {}, h("h1", {}, `${plan.emoji} ${plan.name} — 4-week tracker`)),
         h("div", { class: "name-line" }, "Name: ____________________"),
       ),
-      h("p", { class: "hint" }, "After each workout: write the date, tick each exercise you finished, tick ⭐ if you used good form, and circle how it felt: E = easy, J = just right, H = hard."),
+      h("p", { class: "hint" }, "After practice: write the date, tick each move you finished, tick Check-in if you thought about a cue, and circle how it felt: E = easy, J = just right, H = hard."),
       h(
         "table",
         {},
         h(
           "thead",
           {},
-          h("tr", {}, h("th", {}, ""), h("th", {}, "Date"), plan.items.map((item, i) => h("th", { class: "ex-col" }, `${i + 1}. ${exercises[item.exerciseId].name.replace(/\s*\(.*\)$/, "")}`)), h("th", {}, "⭐ Form"), h("th", {}, "Felt")),
+          h("tr", {}, h("th", {}, ""), h("th", {}, "Date"), plan.items.map((item, i) => h("th", { class: "ex-col" }, `${i + 1}. ${exercises[item.exerciseId].name.replace(/\s*\(.*\)$/, "")}`)), h("th", {}, "Check-in"), h("th", {}, "Felt")),
         ),
         h("tbody", {}, rows),
       ),

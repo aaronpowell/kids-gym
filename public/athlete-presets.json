@@ -1,0 +1,57 @@
+{
+  "skinTone": {
+    "fair": { "name": "Fair", "colour": "#ffe1c6", "shadow": "#eca983", "blush": "#ee967c" },
+    "light": { "name": "Light", "colour": "#ffd1a1", "shadow": "#e29b72", "blush": "#ee875f" },
+    "warm": { "name": "Warm", "colour": "#f8ad74", "shadow": "#d97e51", "blush": "#e46a48" },
+    "tan": { "name": "Tan", "colour": "#d88a57", "shadow": "#ad5f3b", "blush": "#c45237" },
+    "brown": { "name": "Brown", "colour": "#b86843", "shadow": "#85442e", "blush": "#8a392c" },
+    "deep": { "name": "Deep", "colour": "#75402f", "shadow": "#502d28", "blush": "#c15c51" }
+  },
+  "eyeColour": {
+    "navy": { "name": "Navy", "colour": "#10284b" },
+    "brown": { "name": "Brown", "colour": "#964624" },
+    "hazel": { "name": "Hazel", "colour": "#bd8326" },
+    "green": { "name": "Green", "colour": "#189461" },
+    "blue": { "name": "Blue", "colour": "#1683df" }
+  },
+  "hairstyle": {
+    "sweep": { "name": "Swept" },
+    "curls": { "name": "Curls" },
+    "bun": { "name": "Bun" },
+    "crop": { "name": "Short crop" },
+    "puffs": { "name": "Puffs" }
+  },
+  "hairColour": {
+    "black": { "name": "Black", "colour": "#171b36", "shine": "#3d385d" },
+    "midnight": { "name": "Midnight", "colour": "#22254a", "shine": "#525588" },
+    "brown": { "name": "Brown", "colour": "#583325", "shine": "#95543a" },
+    "auburn": { "name": "Auburn", "colour": "#833d38", "shine": "#cd6144" },
+    "blond": { "name": "Blond", "colour": "#e6ab45", "shine": "#ffe692" },
+    "purple": { "name": "Purple", "colour": "#8951c2", "shine": "#ce98f4" }
+  },
+  "kit": {
+    "blue": { "name": "Blue", "colour": "#2255e8", "shadow": "#1642bd", "light": "#98c9ff" },
+    "mint": { "name": "Mint", "colour": "#048476", "shadow": "#00695d", "light": "#96f1d2" },
+    "gold": { "name": "Gold", "colour": "#f29c10", "shadow": "#d0770c", "light": "#ffe58a" },
+    "berry": { "name": "Berry", "colour": "#cc3565", "shadow": "#981d56", "light": "#ffbbd2" }
+  },
+  "shortsColour": {
+    "navy": { "name": "Navy", "colour": "#244786", "shadow": "#10284b" },
+    "blue": { "name": "Blue", "colour": "#2255e8", "shadow": "#1642bd" },
+    "mint": { "name": "Mint", "colour": "#048476", "shadow": "#00695d" },
+    "gold": { "name": "Gold", "colour": "#f29c10", "shadow": "#d0770c" },
+    "berry": { "name": "Berry", "colour": "#cc3565", "shadow": "#981d56" }
+  },
+  "glasses": {
+    "none": { "name": "None" },
+    "round": { "name": "Round" },
+    "square": { "name": "Square" }
+  },
+  "headband": {
+    "none": { "name": "None" },
+    "mint": { "name": "Mint", "colour": "#75edc0" },
+    "gold": { "name": "Gold", "colour": "#ffda54" },
+    "berry": { "name": "Berry", "colour": "#f55084" },
+    "white": { "name": "White", "colour": "#ffffff" }
+  }
+}
