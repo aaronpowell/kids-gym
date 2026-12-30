@@ -2,9 +2,9 @@ import { brand, icon } from "./club.js";
 import { demoView } from "./demo.js";
 import { coachingCue } from "./figures.js";
 import { renderFinish } from "./stamps.js";
-import { api, beep, clock, h, mount, topbar } from "./util.js";
+import { api, beep, clock, enableAudio, h, mount, screenWakeLock, topbar } from "./util.js";
 import {
-  exerciseResult, nextStep, openWorkout, pause, remaining, resume, savedWorkout,
+  clockReading, exerciseResult, nextStep, openWorkout, pause, resume, savedWorkout,
   selectedExercise, stage, startSet, submission, targetFor, targetText, workoutKey,
 } from "./workout-state.js";
 
@@ -19,6 +19,7 @@ const REFLECTIONS = [
   ["again", "Show me again"],
 ];
 const VERSIONS = [["easier", "Easier"], ["normal", "Normal"], ["harder", "Harder"]];
+const TIMER_PITCH = { 3: 523, 2: 659, 1: 784, 0: 1047 };
 
 function supervision(ex, item, version) {
   const bench = ex.illustration === "push-up-knees" && version === "easier";
@@ -64,6 +65,7 @@ export async function renderWorkout(kidId, planId) {
     return finish();
   }
 
+  const keepAwake = screenWakeLock(window.isSecureContext ? navigator.wakeLock : null);
   const pausable = () => ["warmup", "do", "rest", "switch", "cooldown"].includes(state.phase);
   const item = () => plan.items[state.itemIdx];
   const exercise = () => selectedExercise(exercises[item().exerciseId], state.version);
@@ -81,8 +83,10 @@ export async function renderWorkout(kidId, planId) {
   }
 
   function leave() {
+    keepAwake(false);
     if (pausable()) persist();
     release();
+    document.removeEventListener("click", enableAudio, true);
     document.removeEventListener("visibilitychange", hide);
     window.removeEventListener("pagehide", pauseActivity);
     window.removeEventListener("hashchange", leave);
@@ -96,6 +100,8 @@ export async function renderWorkout(kidId, planId) {
     if (document.hidden) pauseActivity();
   }
 
+  // A restored workout can start here without a visit to the mission intro.
+  document.addEventListener("click", enableAudio, true);
   document.addEventListener("visibilitychange", hide);
   window.addEventListener("pagehide", pauseActivity);
   window.addEventListener("hashchange", leave);
@@ -104,7 +110,10 @@ export async function renderWorkout(kidId, planId) {
   function go(update) {
     release();
     state = { ...state, ...update };
-    if (state.remainingMs !== null && !state.paused) state = resume(state, performance.now());
+    if (pausable() && !state.paused) {
+      state = (document.hidden ? pause : resume)(state, performance.now());
+    }
+    keepAwake(pausable() && !state.paused);
     persist();
     switch (state.phase) {
       case "warmup":
@@ -175,24 +184,21 @@ export async function renderWorkout(kidId, planId) {
   }
 
   function clockView(seconds, onDone) {
+    const timer = state;
     const number = h("div", { class: "digits", role: "timer", "aria-live": "off" });
     const fill = h("span");
     let lastSecond;
     function tick(initial = false) {
-      const left = remaining(state, performance.now());
-      const second = Math.ceil(left / 1000);
+      if (!initial && (timer !== state || document.hidden || location.hash !== route)) return;
+      const { left, second, cue } = clockReading(timer, performance.now(), lastSecond);
       fill.style.transform = `scaleX(${left / (seconds * 1000)})`;
       if (second && second === lastSecond) return;
       number.textContent = clock(second);
       lastSecond = second;
       if (state.paused || initial) return;
-      if (second === 0) {
-        beep(990, 280);
-        onDone();
-      } else {
-        if (second <= 3) beep(660, 90);
-        persist();
-      }
+      if (cue) beep(TIMER_PITCH[second], second === 0 ? 450 : 120);
+      if (second === 0) onDone();
+      else persist();
     }
     tick(true);
     if (!state.paused) interval = setInterval(tick, 100);
@@ -202,7 +208,7 @@ export async function renderWorkout(kidId, planId) {
   function pauseButton() {
     return h("button", {
       class: state.paused ? "primary" : "outline",
-      onclick: () => go((state.paused ? resume : pause)(state, performance.now())),
+      onclick: () => state.paused ? go({ paused: false }) : pauseActivity(),
     }, icon(state.paused ? "play" : "pause"), state.paused ? "Resume" : "Pause");
   }
 

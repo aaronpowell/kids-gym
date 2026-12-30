@@ -9,6 +9,10 @@ A small, technique-first workout app for kids, made for a home gym and run on th
 - **Check in:** pick an effort face and reflect on the cue. "Got it", "Still practising" and "Show me again" all earn the same credit.
 - **Finish:** cool down, see the skills practised and collect patches. Stop early at any time and save partial practice without marking the workout finished.
 
+**Timer sounds:** Turn up the device's media volume and tap **Start mission** or **Resume**. Warm-ups, timed sets, side changes, rests and cool-downs play three rising notes at 3, 2 and 1 seconds, then a longer chime at zero. Skipping doesn't play the chime. The sounds are generated on the device. If audio is muted or blocked, the visual timers still work.
+
+**Screen wake:** Kids Gym asks the browser to keep the screen on during warm-ups, sets (including reps), rests, side changes and cool-downs. Pausing, hiding the page, finishing or leaving releases the request. Switching away pauses practice; tap **Resume** when you return. Screen Wake Lock needs a supported browser and **trusted HTTPS** on the LAN. Plain `http://<host>:8080` still works without it; `localhost` is a development exception. Power-saving settings can also let the screen sleep.
+
 Patches recognise practice, not verified form. Neither speed, weight nor the difficulty chosen earns extra points.
 
 Parents get a PIN-protected area to manage kids, edit plans and exercises, and see each kid's history. Every plan has a printable A4 sheet with a 4-week tick tracker.

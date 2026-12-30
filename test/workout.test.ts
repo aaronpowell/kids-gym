@@ -5,6 +5,8 @@ import { CONTENT_DIR } from "../src/server.ts";
 import { loadSeedContent } from "../src/store.ts";
 // @ts-expect-error plain browser JS module without type declarations
 import * as workout from "../public/js/workout-state.js";
+// @ts-expect-error plain browser JS module without type declarations
+import { beep, enableAudio, screenWakeLock } from "../public/js/util.js";
 
 const seed = loadSeedContent(CONTENT_DIR);
 function target(id: string, version = "normal") {
@@ -12,6 +14,97 @@ function target(id: string, version = "normal") {
   const exercise = seed.exercises.find((e) => e.id === id)!;
   return workout.targetFor(item, exercise, version);
 }
+
+describe("hands-free practice", () => {
+  it("cues each of the final three displayed seconds and zero just once", () => {
+    const timer = workout.resume(workout.stage("warmup", 5), 75);
+    let previous: number | undefined;
+    const cues: number[] = [];
+    for (let now = 75; now <= 5375; now += 100) {
+      const { second, cue } = workout.clockReading(timer, now, previous);
+      if (cue) cues.push(second);
+      previous = second;
+    }
+    assert.deepEqual(cues, [3, 2, 1, 0]);
+  });
+
+  it("skips paused or missed countdown notes but chimes once on a late finish", () => {
+    const rest = workout.resume(workout.stage("rest", 5), 0);
+    const paused = workout.pause(rest, 2100);
+    assert.equal(workout.clockReading(paused, 8000, 4).cue, false);
+    const resumed = workout.resume(paused, 10000);
+    assert.deepEqual(workout.clockReading(resumed, 10000), { left: 2900, second: 3, cue: false });
+    assert.equal(workout.clockReading(resumed, 10900, 3).cue, true);
+    assert.equal(workout.clockReading(resumed, 11600, 3).cue, false);
+    const one = workout.clockReading(resumed, resumed.deadline - 1000, 2);
+    assert.deepEqual(one, { left: 1000, second: 1, cue: true });
+    const done = workout.clockReading(resumed, resumed.deadline + 600, one.second);
+    assert.deepEqual(done, { left: 0, second: 0, cue: true });
+    assert.equal(workout.clockReading(resumed, resumed.deadline + 700, done.second).cue, false);
+  });
+
+  it("unlocks audio on a gesture and never queues timer sounds on a suspended context", async (t) => {
+    const resume = t.mock.fn(async () => { throw new Error("Audio blocked"); });
+    const createOscillator = t.mock.fn();
+    class AudioContext {
+      state = "suspended";
+      resume = resume;
+      createOscillator = createOscillator;
+    }
+    Object.assign(globalThis, { window: { AudioContext } });
+    t.after(() => { Reflect.deleteProperty(globalThis, "window"); });
+    t.mock.method(console, "warn", () => {});
+    await enableAudio();
+    beep();
+    assert.equal(resume.mock.callCount(), 1);
+    assert.equal(createOscillator.mock.callCount(), 0);
+  });
+
+  it("shares a lock across stages and releases a late grant without disturbing a resumed set", async () => {
+    let grant!: () => void;
+    const firstRequest = new Promise<void>((resolve) => { grant = resolve; });
+    const requested: string[] = [];
+    const released: number[] = [];
+    const keepAwake = screenWakeLock({
+      async request(kind: string) {
+        const id = requested.push(kind);
+        if (id === 1) await firstRequest;
+        return { release: () => released.push(id) };
+      },
+    });
+    const pending = keepAwake(true);
+    await keepAwake(true);
+    await keepAwake(false);
+    await keepAwake(true);
+    grant();
+    await pending;
+    await keepAwake(true);
+    assert.deepEqual(requested, ["screen", "screen"]);
+    assert.deepEqual(released, [1]);
+    await keepAwake(false);
+    await keepAwake(false);
+    assert.deepEqual(released, [1, 2]);
+  });
+
+  it("tolerates missing or denied screen wake and can try again after a system release", async (t) => {
+    await screenWakeLock(undefined)(true);
+    t.mock.method(console, "warn", () => {});
+    let attempts = 0;
+    const lock = { released: false, release: t.mock.fn() };
+    const keepAwake = screenWakeLock({
+      async request() {
+        if (++attempts === 1) throw new Error("Not allowed");
+        return lock;
+      },
+    });
+    await keepAwake(true);
+    await keepAwake(false);
+    await keepAwake(true);
+    lock.released = true;
+    await keepAwake(true);
+    assert.equal(attempts, 3);
+  });
+});
 
 describe("workout targets", () => {
   it("does not label an easier substitute with the original load or movement", () => {
