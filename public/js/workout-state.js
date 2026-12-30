@@ -54,6 +54,16 @@ export function remaining(state, now) {
   return state.deadline === null ? state.remainingMs : Math.max(0, state.deadline - now);
 }
 
+export function clockReading(state, now, previousSecond) {
+  const left = remaining(state, now);
+  const second = Math.ceil(left / 1000);
+  // Skip stale countdown notes after a stall, but still chime when crossing zero.
+  const boundary = state.deadline - second * 1000;
+  const cue = !state.paused && previousSecond > second &&
+    (second === 0 || (second <= 3 && now - boundary < 500));
+  return { left, second, cue };
+}
+
 // Deadlines are monotonic and only valid in the current document. Persist a
 // stopped clock, not a wall time that can advance while nobody is exercising.
 export function pause(state, now) {

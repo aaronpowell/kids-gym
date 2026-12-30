@@ -110,19 +110,74 @@ export const SAFETY_TIPS = [
   "Good form beats going fast or heavy.",
 ];
 
+export function screenWakeLock(wakeLock) {
+  let current;
+
+  async function release(lock) {
+    if (!lock || lock.released) return;
+    try {
+      await lock.release();
+    } catch (err) {
+      console.warn("Could not release the screen wake lock.", err);
+    }
+  }
+
+  return async function keepAwake(active) {
+    if (!wakeLock?.request) return;
+    if (!active) {
+      const lock = current?.lock;
+      current = null;
+      return release(lock);
+    }
+    if (current && !current.lock?.released) return;
+
+    // A pause or navigation can precede the browser's answer. Never let an
+    // old request replace the lock acquired by a subsequent resume.
+    const request = {};
+    current = request;
+    try {
+      request.lock = await wakeLock.request("screen");
+    } catch (err) {
+      if (current === request) current = null;
+      console.warn("Could not keep the screen awake.", err);
+      return;
+    }
+    if (current !== request) await release(request.lock);
+  };
+}
+
 let audioCtx;
+
+// Mobile browsers need the start/resume gesture, not a later timer callback.
+export async function enableAudio() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio || audioCtx?.state === "running") return;
+  try {
+    if (!audioCtx || audioCtx.state === "closed") audioCtx = new Audio();
+    if (audioCtx.state !== "running") await audioCtx.resume();
+  } catch (err) {
+    console.warn("Could not enable workout sounds.", err);
+  }
+}
+
 /** Short friendly beep (no audio files needed). */
 export function beep(freq = 880, ms = 180) {
+  // Never queue missed notes to play when a suspended context resumes.
+  if (audioCtx?.state !== "running") return;
   try {
-    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    const start = audioCtx.currentTime;
+    const end = start + ms / 1000;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.frequency.value = freq;
-    gain.gain.value = 0.15;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(0.18, start + 0.008);
+    gain.gain.setValueAtTime(0.18, start + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, end);
     osc.connect(gain).connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + ms / 1000);
-  } catch {
-    // Audio is optional.
+    osc.start(start);
+    osc.stop(end);
+  } catch (err) {
+    console.warn("Could not play a workout sound.", err);
   }
 }

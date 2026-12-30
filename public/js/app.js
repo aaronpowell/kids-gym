@@ -2,7 +2,7 @@ import { customiseAthlete } from "./athlete-editor.js";
 import { athleteFor, clubBar, icon, kitProps, missionMark, portrait } from "./club.js";
 import { illustration } from "./figures.js";
 import { collection, stamp, weekText } from "./stamps.js";
-import { SAFETY_TIPS, api, backButton, formatTarget, h, levelText, mount, topbar, xpBar } from "./util.js";
+import { SAFETY_TIPS, api, backButton, enableAudio, formatTarget, h, levelText, mount, topbar, xpBar } from "./util.js";
 import { renderWorkout } from "./workout.js";
 import { savedWorkout } from "./workout-state.js";
 import { renderParent } from "./parent.js";
@@ -151,7 +151,8 @@ async function renderPlanIntro(kidId, planId) {
         needsAdult ? h("strong", {}, "Ask an adult to watch the marked moves.") : null,
         hasBike(plan) ? h("strong", {}, "Ask an adult to check your bike seat before you start.") : null,
         plan.adultNote ? h("p", {}, h("strong", {}, "Grown-ups: "), plan.adultNote) : null),
-      h("a", { class: "btn primary", href: `#/kid/${kidId}/workout/${plan.id}` }, icon("play"), saved ? "Resume mission" : "Start mission"),
+      h("a", { class: "btn primary", href: `#/kid/${kidId}/workout/${plan.id}`, onclick: enableAudio },
+        icon("play"), saved ? "Resume mission" : "Start mission"),
       h("h2", {}, "Training plan"),
       moveList("Warm-up", plan.warmup),
       h("ol", { class: "move-list" }, plan.items.map((item) => {
